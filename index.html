@@ -59,7 +59,8 @@ textarea.wt{width:100%;min-height:260px;box-sizing:border-box;font:16px/1.6 Inte
 .gcols{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gcols>div{display:flex;flex-direction:column;gap:8px}.gm{min-height:56px;font-size:15px;padding:8px}
 .today{background:linear-gradient(135deg,var(--soft),transparent);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px}
 .teach{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:4px 0 12px}
-.stt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 16px}.stt div{background:var(--soft);border-radius:12px;padding:8px 4px;text-align:center}.stt b{display:block;font-size:22px;line-height:1.2}.stt span{font-size:12px;opacity:.75}
+.stt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 16px}.stt div{background:var(--soft);border-radius:12px;padding:8px 4px;text-align:center}.stt b{display:block;font-size:22px;line-height:1.2}.stt span{font-size:12px;opacity:.75}
+.chip.sb{font-size:17px;padding:8px 12px;margin:3px}.chip.sb.on{background:var(--soft);color:var(--ink)}.okc{border-color:var(--ok)!important;background:color-mix(in srgb,var(--ok) 12%,transparent)}.badc{border-color:var(--bad)!important}
 .hint{background:var(--soft);border-left:4px solid var(--acc);padding:10px 14px;border-radius:8px;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Georgian",Roboto,sans-serif;font-size:15px}
 .opt.pick{border-color:var(--acc);background:var(--soft)}
 .note{font-size:13px;opacity:.65;margin-top:24px}
@@ -2531,7 +2532,7 @@ const store=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const dkey=(d=new Date())=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
 const TD=()=>{if(!S.td||S.td.d!==dkey())S.td={d:dkey(),w:[],g:[],wr:[],ex:[]};return S.td};
 const mark=(k,id)=>{const t=TD();if(!t[k].includes(id))t[k].push(id)};
-const stats=(tot,today,done,lab)=>`<div class="stt"><div><b>${tot}</b><span>სულ</span></div><div><b>${today}</b><span>დღეს</span></div><div><b>${done}</b><span>${lab}</span></div><div><b>${Math.max(0,tot-done)}</b><span>დარჩა</span></div></div>`;
+const stats=(tot,pr,kn)=>`<div class="stt"><div><b>${tot}</b><span>სულ</span></div><div><b>${pr}</b><span>ნავარჯიშები</span></div><div><b>${kn}</b><span>ვიცი</span></div></div>`;
 const $=id=>document.getElementById(id),app=$("app");
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2582,12 +2583,12 @@ const gk=(t,q)=>t.t+"|"+q[0];
 const gl=(t,q)=>S.gq[gk(t,q)]?.l||0;
 function gHome(){if(S.unit===0)S.unit=5;const u=UNITS.find(x=>x.n===S.unit),T=GRAM.filter(t=>t.u===S.unit);
  const all=T.flatMap(t=>t.q.map(q=>[t,q])),done=all.filter(([t,q])=>gl(t,q)>=2).length;
- app.innerHTML=`<h2>${esc(u.t)}</h2>${stats(all.length,all.filter(([t,q])=>TD().g.includes(gk(t,q))).length,done,"გავლილი")}
+ app.innerHTML=`<h2>${esc(u.t)}</h2>${stats(all.length,all.filter(([t,q])=>S.gq[gk(t,q)]).length,done)}${T.length?`<button class="btn alt" id="ggame" style="width:100%;margin:0 0 14px">🎮 თამაში</button>`:""}
  
  ${T.map((t,i)=>{const d=t.q.filter(q=>gl(t,q)>=2).length;return`<div class="gt"><h3>${esc(t.t)}</h3><p class="f">${esc(t.f)}</p><p class="ka">${esc(t.ka)}</p>${t.ex.map(e=>`<p class="ex2"><button class="say" data-say="${esc(e)}" aria-label="მოსმენა">🔊</button> ${esc(e)}</p>`).join("")}<div class="row" style="margin-top:10px"><button class="btn" data-t="${i}">ვარჯიში</button></div></div>`}).join("")}
  <button class="btn alt" id="gtest" style="width:100%;margin-top:18px">📝 თავის ტესტი (12 კითხვა, შედეგი ბოლოს)</button>`;
- app.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say));
- app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=T[+b.dataset.t];const it=t.q.map(q=>({t,q}));const pr=x=>{const r=S.gq[gk(x.t,x.q)];return !r?1:r.l===0?0:r.due<=Date.now()?0.5:2+r.l};gRun([...shuf(it)].sort((a,b)=>pr(a)-pr(b)).slice(0,10),false)});
+ app.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say));$("ggame")&&($("ggame").onclick=gGame);
+ app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=T[+b.dataset.t];const it=t.q.map(q=>({t,q}));const pr=x=>{const r=S.gq[gk(x.t,x.q)];return !r?1:r.l===0?0:r.due<=Date.now()?0.5:2+r.l};gTeach(t,()=>gRun([...shuf(it)].sort((a,b)=>pr(a)-pr(b)).slice(0,10),false))});
  $("gtest").onclick=()=>gRun(shuf(all.map(([t,q])=>({t,q}))).slice(0,12),true)}
 let G;
 function gRun(items,test){G={items,i:0,test,score:0,wrong:[],n:items.length};gQ()}
@@ -2611,13 +2612,20 @@ function gEnd(){const pc=Math.round(G.score/G.n*100);
 
 // ===== წერა (ოფლაინ) =====
 function wrHome(){const T=WR.filter(t=>t.u===S.unit),u=UNITS.find(x=>x.n===S.unit);
- app.innerHTML=`<h2>${esc(u.t)}</h2>${stats(T.length,T.filter(t=>TD().wr.includes(t.t)).length,T.filter(t=>(S.wrd||{})[t.t]).length,"გავლილი")}`+
+ app.innerHTML=`<h2>${esc(u.t)}</h2>${stats(T.length,T.filter(t=>wc(S.wr[t.t]||"")>0).length,T.filter(t=>(S.wrd||{})[t.t]).length)}${sentPool().length?`<button class="btn alt" id="sgame" style="width:100%;margin:0 0 14px">🎮 თამაში: წინადადების აწყობა</button>`:""}`+
  (T.length?T.map((t,i)=>{const d=S.wr[t.t]||"",n=wc(d);return`<div class="gt"><h3>${esc(t.t)}</h3><p class="ka">${esc(t.ka)}</p><div class="row"><button class="btn" data-w="${i}">${n?"გაგრძელება":"დაწყება"}</button>${n?`<span class="muted">${n} სიტყვა დაწერილი</span>`:""}</div></div>`}).join(""):`<p>ამ თავისთვის დავალება ჯერ არ არის.</p>`)+
  `<details class="gt"><summary><b>სხვა თავების დავალებები</b></summary>${WR.filter(t=>t.u!==S.unit).map(t=>`<p><button class="chip" data-o="${WR.indexOf(t)}">თავი ${t.u}: ${esc(t.t)}</button></p>`).join("")}</details>`;
- app.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>wrTask(T[+b.dataset.w]));
- app.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>wrTask(WR[+b.dataset.o]))}
+ app.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>wTeach(T[+b.dataset.w]));$("sgame")&&($("sgame").onclick=sGame);
+ app.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>wTeach(WR[+b.dataset.o]))}
 const wc=s=>(s.trim().match(/[A-Za-z0-9'’-]+/g)||[]).length;
 const usedW=(txt,w)=>{const t=txt.toLowerCase();return w.toLowerCase().replace(/\(.*?\)|…/g,"").split(/[ \/]+/).filter(x=>x.length>2).every(p=>t.includes(p.slice(0,Math.max(4,p.length-2))))};
+// ჯერ ახსნა, მერე სავარჯიშო
+function gTeach(t,go){document.body.classList.add("quiz");scrollTo(0,0);
+ app.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn alt" id="quit" style="min-height:40px;padding:6px 14px">✕ გასვლა</button></div><div class="card" style="text-align:start"><p class="step">📖 ჯერ გაიგე</p><h2 style="margin:0 0 8px">${esc(t.t)}</h2><p class="ka" style="margin:0 0 10px">${esc(t.ka)}</p><p style="background:var(--soft);border-radius:10px;padding:8px 10px;margin:0 0 10px;font-weight:600">${esc(t.f)}</p>${t.ex.slice(0,3).map(e=>`<p style="margin:4px 0"><button class="say" data-say="${esc(e)}" style="margin:0 6px 0 0;padding:2px 10px;min-height:34px">🔊</button><i>${esc(e)}</i></p>`).join("")}</div><button class="btn nextb" id="go">გასაგებია, ვივარჯიშოთ →</button>`;
+ $("quit").onclick=home;app.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say));$("go").onclick=go}
+function wTeach(t){document.body.classList.add("quiz");scrollTo(0,0);
+ app.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn alt" id="quit" style="min-height:40px;padding:6px 14px">✕ გასვლა</button></div><div class="card" style="text-align:start"><p class="step">📖 ჯერ გაიგე</p><h2 style="margin:0 0 6px">${esc(t.t)}</h2><p class="ka" style="margin:0 0 10px">${esc(t.ka)}</p><p style="margin:0 0 4px;font-weight:600">როგორ ავაწყო (ამ თანმიმდევრობით):</p><ol style="margin:0;padding-inline-start:22px;font-size:15px">${t.phr.map(p=>`<li>${esc(p)}</li>`).join("")}</ol><details style="margin-top:10px"><summary><b>📄 ნიმუში</b> <button class="say" id="msay2" style="margin:0 0 0 6px;padding:2px 10px;min-height:34px">🔊</button></summary><p style="white-space:pre-line;margin:8px 0 0">${esc(t.model)}</p></details></div><button class="btn nextb" id="go">დაწერე შენ →</button>`;
+ $("quit").onclick=home;$("msay2").onclick=e=>{e.preventDefault();speak(t.model)};$("go").onclick=()=>wrTask(t)}
 function wrTask(t){
  app.innerHTML=`<div class="row" style="justify-content:space-between"><button class="btn alt" id="quit" style="min-height:40px;padding:6px 14px">← უკან</button><span class="muted" id="wn"></span></div>
  <h2 style="margin-top:12px">${esc(t.t)}</h2><div class="wtask"><p style="margin:0 0 6px;font-weight:600">${esc(t.task)}</p><p class="ka" style="margin:0">${esc(t.ka)}</p></div>
@@ -2681,6 +2689,39 @@ function game(ws){document.body.classList.add("quiz");scrollTo(0,0);let score=0,
  tm=setInterval(()=>{left--;const e=$("gt");if(!e)return clearInterval(tm);e.textContent="⏱ "+left;if(left<=0){clearInterval(tm);S.best=S.best||{};const rec=score>best;if(rec)S.best[S.unit]=score;store();
   $("gb").innerHTML=`<div class="card"><p class="step">დრო ამოიწურა</p><p class="big">${score}</p><p>${rec?"ახალი რეკორდი! 🎉":"რეკორდი: "+best}${miss?` · შეცდომა: ${miss}`:""}</p></div><button class="btn" id="ag" style="width:100%">თავიდან</button>`;$("ag").onclick=()=>game(ws)}},1000)}
 
+// ===== გრამატიკის თამაში: 60 წამში რაც შეიძლება მეტი სწორი ფორმა =====
+function gGame(){document.body.classList.add("quiz");scrollTo(0,0);const Q=shuf(GRAM.filter(t=>t.u===S.unit).flatMap(t=>t.q));if(!Q.length)return home();
+ let i=0,score=0,miss=0,left=60,tm,lock=false;S.gbest=S.gbest||{};const best=S.gbest[S.unit]||0;
+ const next=()=>{lock=false;const q=Q[i++%Q.length];
+  $("gb").innerHTML=`<div class="card"><p class="big" style="font-size:22px">${esc(q[0])}</p></div><div class="opts">${shuf(q[2]).map(o=>`<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  $("gb").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(lock||left<=0)return;lock=true;const ok=b.dataset.v===q[1];
+   if(ok){score++;b.classList.add("ok");mark("g",gk(GRAM.find(t=>t.q.includes(q)),q));setTimeout(next,300)}
+   else{miss++;b.classList.add("bad");$("gb").querySelectorAll(".opt").forEach(x=>{if(x.dataset.v===q[1])x.classList.add("ok")});setTimeout(next,1200)}
+   $("gs").textContent=`✓ ${score}  ✗ ${miss}`})};
+ app.innerHTML=`<div class="row" style="justify-content:space-between"><button class="btn alt" id="quit" style="min-height:40px;padding:6px 14px">✕ გასვლა</button><b id="gt">⏱ 60</b><span id="gs">✓ 0  ✗ 0</span></div><p class="muted">🏆 ${best}</p><div id="gb"></div>`;
+ $("quit").onclick=()=>{clearInterval(tm);home()};next();
+ tm=setInterval(()=>{left--;const e=$("gt");if(!e)return clearInterval(tm);e.textContent="⏱ "+left;if(left<=0){clearInterval(tm);const rec=score>best;if(rec)S.gbest[S.unit]=score;store();
+  $("gb").innerHTML=`<div class="card"><p class="step">დრო ამოიწურა</p><p class="big">${score}</p><p>${rec?"ახალი რეკორდი! 🎉":"რეკორდი: "+best}${miss?` · შეცდომა: ${miss}`:""}</p></div><button class="btn nextb" id="ag">თავიდან</button>`;$("ag").onclick=gGame}},1000)}
+
+// ===== წერის თამაში: წინადადების აწყობა =====
+function sentPool(){const u=UNITS.find(x=>x.n===S.unit);const L=[];u.w.forEach(([en,ka,ex])=>{[ex,...((typeof EX2!=="undefined"&&EX2[en])||[])].forEach(s=>{if(s)L.push(s)})});
+ return [...new Set(L)].filter(s=>{const n=s.split(/\s+/).length;return n>=4&&n<=11&&!/[()"“”]/.test(s)})}
+function sGame(){document.body.classList.add("quiz");scrollTo(0,0);const P=shuf(sentPool());if(!P.length)return home();
+ let i=0,score=0,miss=0,left=120,tm;S.sbest=S.sbest||{};const best=S.sbest[S.unit]||0;
+ const next=()=>{const s=P[i++%P.length],end=(s.match(/[.!?]$/)||[""])[0],W=s.replace(/[.!?]$/,"").split(/\s+/);let pick=[];
+  let pool=shuf(W.map((w,k)=>({w,k})));if(pool.every((x,k)=>x.k===k))pool.reverse();
+  const draw=()=>{$("gb").innerHTML=`<div class="card" style="min-height:96px"><p style="font-size:20px;line-height:1.6;margin:0">${pick.map((x,k)=>`<button class="chip sb on" data-p="${k}">${esc(x.w)}</button>`).join(" ")||'<span class="muted">…</span>'}${pick.length===W.length?esc(end):""}</p></div><div class="row" style="gap:8px;flex-wrap:wrap">${pool.map((x,k)=>`<button class="chip sb" data-q="${k}">${esc(x.w)}</button>`).join("")}</div>`;
+   $("gb").querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{if(left<=0)return;pick.push(pool.splice(+b.dataset.q,1)[0]);draw();if(!pool.length)check()});
+   $("gb").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{if(left<=0)return;pool.push(pick.splice(+b.dataset.p,1)[0]);draw()})};
+  const check=()=>{const ok=pick.map(x=>x.w).join(" ")===W.join(" ");const c=$("gb").querySelector(".card");
+   if(ok){score++;c.classList.add("okc");speak(s);setTimeout(next,900)}else{miss++;c.insertAdjacentHTML("beforeend",`<p class="muted" style="margin:10px 0 0">✓ ${esc(s)}</p>`);c.classList.add("badc");setTimeout(next,2600)}
+   $("gs").textContent=`✓ ${score}  ✗ ${miss}`};
+  draw()};
+ app.innerHTML=`<div class="row" style="justify-content:space-between"><button class="btn alt" id="quit" style="min-height:40px;padding:6px 14px">✕ გასვლა</button><b id="gt">⏱ 120</b><span id="gs">✓ 0  ✗ 0</span></div><p class="muted">🏆 ${best} · დაალაგე სიტყვები სწორად</p><div id="gb"></div>`;
+ $("quit").onclick=()=>{clearInterval(tm);home()};next();
+ tm=setInterval(()=>{left--;const e=$("gt");if(!e)return clearInterval(tm);e.textContent="⏱ "+left;if(left<=0){clearInterval(tm);const rec=score>best;if(rec)S.sbest[S.unit]=score;store();
+  $("gb").innerHTML=`<div class="card"><p class="step">დრო ამოიწურა</p><p class="big">${score}</p><p>${rec?"ახალი რეკორდი! 🎉":"რეკორდი: "+best}${miss?` · შეცდომა: ${miss}`:""}</p></div><button class="btn nextb" id="ag">თავიდან</button>`;$("ag").onclick=sGame}},1000)}
+
 // ===== სასწავლო გეგმა =====
 function planHTML(){const d=S.examDate,days=d?Math.round((new Date(d+"T00:00")-new Date(new Date().toDateString()))/864e5):null;
  let body="";if(d&&days>0){const us=UNITS.filter(u=>!u.later&&u.n>=5),W=us.flatMap(u=>u.w.map(([en])=>en)),left=W.filter(en=>!(S.box[en]&&S.box[en].l>=3)).length,
@@ -2700,7 +2741,7 @@ const tapText=x=>x.split(/(\s+)/).map(t=>/\s/.test(t)?t:`<span class="tw">${esc(
 function bindTap(root){root.onclick=e=>{const s=e.target.closest(".tw");if(!s)return;const k=kaOf(s.textContent);const tip=$("tip");tip.textContent=k||s.textContent.replace(/[^A-Za-z'-]/g,"")+" — ლექსიკონში არ არის";tip.hidden=false;speak(s.textContent.replace(/[^A-Za-z'-]/g,""));clearTimeout(tip._t);tip._t=setTimeout(()=>tip.hidden=true,3500)}}
 function exHome(){const u=UNITS.find(x=>x.n===S.unit),R=RD.find(r=>r.u===S.unit),T=TR.filter(t=>t.u===S.unit);S.ex=S.ex||{};
  app.innerHTML=`${planHTML()}
- <div class="gt"><h3>📝 გამოცდის სიმულაცია</h3>${stats(3,TD().ex.length,["mid1234","fin5678","fin56"].filter(k=>(S.simd||{})[k]).length,"გავლილი")}
+ <div class="gt"><h3>📝 გამოცდის სიმულაცია</h3>${stats(3,["mid1234","fin5678","fin56"].filter(k=>(S.simd||{})[k]).length,["mid1234","fin5678","fin56"].filter(k=>(S.simok||{})[k]).length)}
  <button class="btn" id="mid" style="width:100%;margin:6px 0">შუალედური · თავები 1–4</button>
  <button class="btn" id="fin" style="width:100%;margin:6px 0">ფინალური · თავები 5–8</button>
  <button class="btn alt" id="fin2" style="width:100%;margin:6px 0">ფინალური · თავები 5–6</button>
@@ -2756,6 +2797,7 @@ function simQ(){document.body.classList.add("quiz");if(X.i>=X.items.length)retur
  else app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>next({given:b.dataset.v,ok:b.dataset.v===it.a}))}
 function simEnd(){clearInterval(X.tick);{const sk=X.kind+X.us.join("");S.simd=S.simd||{};S.simd[sk]=1;mark("ex",sk);store()}const parts={};const tr=X.res.filter(r=>r.tr),wr=X.res.find(r=>r.wr);
  X.res.filter(r=>"ok" in r).forEach(r=>{const p=parts[r.part]=parts[r.part]||{got:0,max:0};p.max+=r.pts;if(r.ok)p.got+=r.pts});
+ {const a=Object.values(parts).reduce((s,p)=>s+p.got,0),m=Object.values(parts).reduce((s,p)=>s+p.max,0);if(m&&a/m>=.55){S.simok=S.simok||{};S.simok[X.kind+X.us.join("")]=1;store()}}
  const draw=()=>{const auto=Object.values(parts).reduce((a,p)=>a+p.got,0),trp=tr.filter(r=>r.self).length*.5,wp=wr.self||0,tot=auto+trp+wp,max=X.items.reduce((a,x)=>a+x.pts,0);
   app.innerHTML=`<div class="card"><p class="step">${X.kind==="mid"?"შუალედური":"ფინალური (წერითი)"} · შედეგი</p><p class="big">${tot} / ${max}</p><p>${tot>=(X.kind==="mid"?11:9)?"ზღვარი გადალახულია ✓":"ზღვრამდე ჯერ ცოტა აკლია"} (ზღვარი: ${X.kind==="mid"?11:9})</p></div>
   ${Object.entries(parts).map(([k,p])=>`<p><b>${k}:</b> ${p.got} / ${p.max}</p>`).join("")}
@@ -2776,7 +2818,7 @@ function units(){$("units").innerHTML=UNITS.map(u=>`<button aria-pressed="${u.n=
 function home(){document.body.classList.remove("quiz");scrollTo(0,0);POOL=null;secs();if(S.sec==="g")return gHome();if(S.sec==="wr")return wrHome();if(S.sec==="ls"){S.sec="w"}if(S.sec==="ex")return exHome();if(S.unit===0)return allView();const AU=UNITS.filter(u=>!u.later).flatMap(u=>u.w.map(([en,ka,ex])=>({en,ka,ex,def:DEF[en]||GD[en.toLowerCase()]||""}))),dueAll=AU.filter(isDue);const ws=words(),u=UNITS.find(u=>u.n===S.unit),known=ws.filter(w=>lvl(w)>=3).length,due=ws.filter(isDue).length,nw=ws.filter(isNew).length;
  const next=due?`${Math.min(due,BATCH)} გასამეორებელი`+(nw&&due<BATCH?` + ${Math.min(nw,BATCH-due)} ახალი`:""):nw?`${Math.min(nw,BATCH)} ახალი სიტყვა`:"";
  app.innerHTML=`${dueAll.length?`<button class="btn" id="rev" style="width:100%;margin-bottom:14px">🔁 გამეორება (${dueAll.length})</button>`:""}
- <h2>${esc(u.t)}</h2>${stats(ws.length,ws.filter(w=>TD().w.includes(w.en)).length,ws.filter(w=>!isNew(w)).length,"ნასწავლი")}
+ <h2>${esc(u.t)}</h2>${stats(ws.length,ws.filter(w=>!isNew(w)).length,ws.filter(w=>lvl(w)>=3).length)}
  
  ${next?`<button class="btn" id="go" style="width:100%;margin-top:8px">დაწყება (${next})</button>`:`<button class="btn alt" id="go" style="width:100%">ვარჯიში ✓</button>`}
  <div class="list"><button class="btn alt" id="game" style="width:100%;margin:14px 0 4px">🎮 თამაში</button>${famHTML()}<details><summary>ამ თავის ყველა სიტყვა (${ws.length})</summary>${ws.map((w,i)=>(u.cls&&i===0?`<p class="step" style="margin-top:8px">კლასის პრეზენტაციიდან</p>`:"")+(u.cls&&i===u.cls?`<p class="step" style="margin-top:14px">წიგნიდან</p>`:"")+`<div class="w"><span class="dot l${lvl(w)}"></span><b>${esc(w.en)}</b><span class="ka">${esc(w.ka)}</span></div>`).join("")}<p class="muted">🟢 ნასწავლი · 🟡 სწავლობ · ⚪ ახალი</p></details></div>`;
@@ -2791,7 +2833,7 @@ function bindFam(){const T=famT();app.querySelectorAll("[data-fam]").forEach(b=>
 // ===== სესია: 1) ნახვა 2) მნიშვნელობის არჩევა 3) დაწერა =====
 let Sx;
 function start(batch){const learn=[];Sx={batch,learn,li:0,fresh:new Set(batch.filter(isNew).map(w=>w.en)),q:[],qi:0,miss:new Set(),done:0};
- Sx.q=[...shuf(batch).map(w=>({w,t:"pick"})),
+ Sx.q=[...shuf(batch).flatMap(w=>Sx.fresh.has(w.en)?[{w,t:"intro"},{w,t:"pick"}]:[{w,t:"pick"}]),
  ...shuf(batch.filter(w=>exs(w).length>1)).map(w=>({w,t:"gap",e:shuf(exs(w).slice(1))[0]})),
  ...shuf(batch.filter(w=>w.def)).slice(0,5).map(w=>({w,t:"def"})),
  ...shuf(batch).slice(0,4).map(w=>({w,t:"ear"})),
@@ -2803,6 +2845,8 @@ function showLearn(){const w=Sx.learn[Sx.li];
  app.innerHTML=prog()+`<div class="card"><p class="step">ახალი სიტყვა · ${Sx.li+1} / ${Sx.learn.length}</p><p class="big">${esc(w.en)}</p><p class="mean">${esc(w.ka)}</p>${w.def?`<p class="muted" style="margin:10px auto 0;max-width:32em">📘 ${esc(w.def)}</p>`:""}${exs(w).slice(0,2).map(e=>`<p class="ex">${esc(e)}</p>`).join("")}<button class="say" id="say">🔊 მოსმენა</button></div><button class="btn" id="nx" style="width:100%">${Sx.li+1<Sx.learn.length?"შემდეგი სიტყვა →":"ვარჯიშზე გადასვლა →"}</button>`;
  bindQuit();speak(w.en);$("say").onclick=()=>{speak(w.en);if(w.ex)setTimeout(()=>speak(w.ex),900)};$("nx").onclick=()=>{Sx.li++;Sx.li<Sx.learn.length?showLearn():showQ()};$("nx").focus()}
 function showQ(){if(Sx.qi>=Sx.q.length)return finish();const {w,t,e}=Sx.q[Sx.qi],ws=words();
+ if(t==="intro"){Sx.fresh.delete(w.en);app.innerHTML=prog()+`<div class="card"><p class="step">ახალი სიტყვა</p><p class="big">${esc(w.en)}</p>${IPA[w.en]?`<p class="muted" style="margin:0">${esc(IPA[w.en])}</p>`:""}<p class="mean">${esc(w.ka)}</p>${w.def?`<p class="muted" style="margin:10px auto 0;max-width:32em">📘 ${esc(w.def)}</p>`:""}${exs(w).slice(0,1).map(x=>`<p class="ex">${esc(x)}</p>`).join("")}<button class="say" id="say">🔊</button></div><button class="btn nextb" id="nx">გასაგებია, ვივარჯიშოთ →</button>`;
+  bindQuit();speak(w.en);$("say").onclick=()=>{speak(w.en);const x=exs(w)[0];if(x)setTimeout(()=>speak(x),900)};$("nx").onclick=()=>{Sx.qi++;showQ()};return}
  if(t==="gap"){const o=shuf([w,...shuf(ws.filter(x=>x.en!==w.en)).slice(0,3)]);
   app.innerHTML=prog()+`<div class="card"><p class="step">რომელი სიტყვა ჩაჯდება? (ახალი მაგალითი)</p><p style="font:600 20px/1.45 Inter,sans-serif;margin:0">${esc(blank(w,e))}</p></div><div class="opts">${o.map(x=>`<button class="opt" data-e="${esc(x.en)}">${esc(x.en)}</button>`).join("")}</div><p class="fb" id="fb"></p>`;
   bindQuit();
