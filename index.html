@@ -2597,8 +2597,8 @@ function gQ(){document.body.classList.add("quiz");scrollTo(0,0);if(G.i>=G.items.
  const done=(ok,given)=>{const k=gk(t,q),r=S.gq[k]||{l:0};r.l=ok?Math.min(5,r.l+1):0;r.due=Date.now()+[0,1,2,4,8,16][r.l]*864e5;S.gq[k]=r;store();
   if(ok)G.score++;else{G.wrong.push({t,q,given});G.rq=G.rq||new Map();G.rq.set(q,(G.rq.get(q)||0)+1);if(!G.test&&G.rq.get(q)<=2&&!G.items.slice(G.i+1).some(x=>x.q===q))G.items.push({t,q})}
   if(G.test){G.i++;return gQ()}
-  $("gfb").innerHTML=`<p class="fb" style="color:var(${ok?"--ok":"--bad"})">${ok?"სწორია! 👏":"სწორი პასუხი: "+esc(a)}</p><p class="ka">${esc(tr)}</p><p class="hint">💡 ${esc(hint)}</p><button class="btn nextb" id="gn">შემდეგი →</button>`;
-  $("gn").onclick=()=>{G.i++;gQ()};$("gn").focus({preventScroll:true});app.querySelectorAll(".opt:not(.ok):not(.bad)").forEach(x=>x.hidden=true)};
+  $("gfb").innerHTML=`<p class="fb" style="color:var(${ok?"--ok":"--bad"})">${ok?"სწორია! 👏":"სწორი პასუხი: "+esc(a)}</p><p class="ka">${esc(tr)}</p><p class="hint">💡 ${esc(hint)} <button class="say" id="gsay" style="margin:0 0 0 6px;padding:0 10px;min-height:30px" aria-label="სწორი წინადადების მოსმენა">🔊</button></p><button class="btn nextb" id="gn">შემდეგი →</button>`;
+  $("gsay").onclick=()=>speak(s.replace("___",a.split(" / ")[0]));$("gn").onclick=()=>{G.i++;gQ()};$("gn").focus({preventScroll:true});app.querySelectorAll(".opt:not(.ok):not(.bad)").forEach(x=>x.hidden=true)};
  if(typed){$("in").focus();$("f").onsubmit=e=>{e.preventDefault();const v=$("in").value;if(!v.trim()||$("in").disabled)return;const ok=norm(v)===norm(a);$("in").disabled=true;$("in").classList.add(ok?"ok":"bad");done(ok,v)}}
  else app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(b.disabled)return;const ok=b.dataset.v===a;app.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(!G.test&&x.dataset.v===a)x.classList.add("ok")});if(!G.test&&!ok)b.classList.add("bad");if(G.test)b.classList.add("pick");done(ok,b.dataset.v)})}
 function gEnd(){const pc=Math.round(G.score/G.n*100);
@@ -2698,16 +2698,16 @@ function bindTap(root){root.onclick=e=>{const s=e.target.closest(".tw");if(!s)re
 function exHome(){const u=UNITS.find(x=>x.n===S.unit),R=RD.find(r=>r.u===S.unit),T=TR.filter(t=>t.u===S.unit);S.ex=S.ex||{};
  app.innerHTML=`<p class="step">თავი ${u.n} · ${esc(u.ka)}</p><h2>გამოცდისთვის მზადება</h2>${planHTML()}
  <div class="gt"><h3>📝 გამოცდის სიმულაცია</h3><p class="muted">ზუსტად სილაბუსის ფორმატით. შედეგს და შეცდომების ახსნას ბოლოს ნახავ.</p>
- <button class="btn" id="mid" style="width:100%;margin:6px 0">შუალედური (თავები 1–4) · 24 ქულა · 2 სთ</button>
- <button class="btn" id="fin" style="width:100%;margin:6px 0">ფინალური, წერითი (თავები 5–8) · 25 ქულა (მოსმენის გარეშე) · 3 სთ</button>
+ <button class="btn" id="mid" style="width:100%;margin:6px 0">შუალედური (თავები 1–4) · 20.5 ქულა (კითხვის გარეშე)</button>
+ <button class="btn" id="fin" style="width:100%;margin:6px 0">ფინალური, წერითი (თავები 5–8) · 20 ქულა (კითხვისა და მოსმენის გარეშე) · 3 სთ</button>
  <button class="btn alt" id="fin2" style="width:100%;margin:6px 0">ფინალური, მხოლოდ გავლილი თავები (5–6)</button>
  ${S.ex.last?`<p class="muted">ბოლო შედეგები: ${Object.entries(S.ex.last).map(([k,v])=>`${k}: ${v}`).join(" · ")}</p>`:""}</div>
- ${R?`<div class="gt"><h3>📖 კითხვა: ${esc(R.t)}</h3><p class="muted">უცნობ სიტყვას დააჭირე და თარგმანს ნახავ. მერე 7 კითხვას უპასუხე.</p><button class="btn" id="rd">წაკითხვა</button></div>`:""}
+
  ${T.length?`<div class="gt"><h3>🔁 თარგმანი (ქართულიდან ინგლისურად)</h3><p class="muted">შუალედურ გამოცდაზე თარგმანი 5.5 ქულაა.</p><button class="btn" id="tr">ვარჯიში (${T.length} წინადადება)</button></div>`:""}
  <details class="gt"><summary><b>📋 გამოცდის ფორმატი (სილაბუსიდან)</b></summary><p><b>შუალედური (24 ქულა, 2 სთ):</b> გრამატიკა 10 კითხვა (5) · ლექსიკა 10 (5) · კითხვა 7 (3.5) · თარგმანი 11 (5.5) · წერა (5)</p><p><b>ფინალური (40 ქულა):</b> წერითი 30 (3 სთ): გრამატიკა 14 (7) · ლექსიკა 16 (8) · კითხვა 5 (5) · მოსმენა 5 (5) · წერა (5). ზეპირი 10 ქულა.</p><p class="muted">ზღვრები: შუალედურში მინიმუმ 11 ქულა სჭირდება დასკვნითზე დაშვებას. ფინალის წერითში მინიმუმ 9, ზეპირში მინიმუმ 3.</p></details>`;
  $("edate").onchange=e=>{S.examDate=e.target.value;store();exHome()};
  $("mid").onclick=()=>simStart("mid",[1,2,3,4]);$("fin").onclick=()=>simStart("fin",[5,6,7,8]);$("fin2").onclick=()=>simStart("fin",[5,6]);
- R&&($("rd").onclick=()=>rdRun(R));T.length&&($("tr").onclick=()=>trRun(shuf(T)))}
+T.length&&($("tr").onclick=()=>trRun(shuf(T)))}
 function rdRun(R){const qs=R.q.map(([q,o,a])=>({q,o:shuf(o.map((x,k)=>({x,ok:k===a})))}));let i=0,got=0;
  const draw=()=>{document.body.classList.add("quiz");scrollTo(0,0);
   if(i>=qs.length){app.innerHTML=`<div class="card"><p class="step">📖 ${esc(R.t)}</p><p class="big">${got} / ${qs.length}</p></div><button class="btn nextb" id="h">დასრულება</button>`;$("h").onclick=home;return}
@@ -2730,10 +2730,8 @@ function vocabItems(us,n){const pool=UNITS.filter(u=>us.includes(u.n)).flatMap(u
 function gramItems(us,n){return shuf(GRAM.filter(t=>us.includes(t.u)).flatMap(t=>t.q.map(q=>({part:"გრამატიკა",p:q[0],o:shuf(q[2]),a:q[1],expl:q[4]+" ("+t.t+")"})))).slice(0,n)}
 function simStart(kind,us){const R=shuf(RD.filter(r=>us.includes(r.u)))[0],items=[];
  if(kind==="mid"){items.push(...gramItems(us,10).map(x=>({...x,pts:.5})),...vocabItems(us,10).map(x=>({...x,pts:.5})));
-  R.q.forEach(([q,o,a])=>items.push({part:"კითხვა",ctx:R,p:q,o:shuf(o),a:o[a],pts:.5,expl:"იხილე ტექსტი: "+R.t}));
   shuf(TR.filter(t=>us.includes(t.u))).slice(0,11).forEach(t=>items.push({part:"თარგმანი",p:"აირჩიე სწორი თარგმანი: „"+t.ka+"“",o:trOpts(t),a:t.en,pts:.5,expl:t.en}))}
  else{items.push(...gramItems(us,14).map(x=>({...x,pts:.5})),...vocabItems(us,16).map(x=>({...x,pts:.5})));
-  shuf(R.q).slice(0,5).forEach(([q,o,a])=>items.push({part:"კითხვა",ctx:R,p:q,o:shuf(o),a:o[a],pts:1,expl:"იხილე ტექსტი: "+R.t}));
   const L=[];const lq=[];
   lq.forEach(([l,[q,o,a]])=>items.push({part:"მოსმენა",dl:l,p:q,o:shuf(o),a:o[a],pts:1,expl:"დიალოგი: "+l.t}))}
  items.push({part:"წერა",wr:shuf(WR.filter(w=>us.includes(w.u)))[0],pts:5});
@@ -2800,6 +2798,7 @@ function start(batch){const learn=[];Sx={batch,learn,li:0,fresh:new Set(batch.fi
  Sx.q=[...shuf(batch).map(w=>({w,t:"pick"})),
  ...shuf(batch.filter(w=>exs(w).length>1)).map(w=>({w,t:"gap",e:shuf(exs(w).slice(1))[0]})),
  ...shuf(batch.filter(w=>w.def)).slice(0,5).map(w=>({w,t:"def"})),
+ ...shuf(batch).slice(0,4).map(w=>({w,t:"ear"})),
  ...shuf(batch).map(w=>({w,t:"type",e:exs(w).length?exs(w)[exs(w).length-1]:""}))];
  learn.length?showLearn():showQ()}
 function prog(){document.body.classList.add("quiz");scrollTo(0,0);const tot=Sx.learn.length+Sx.q.length,cur=Sx.li+Sx.qi;return`<div class="row" style="justify-content:space-between;margin-bottom:6px"><button class="btn alt" id="quit" style="min-height:40px;padding:6px 14px">✕ გასვლა</button><span class="muted">${cur} / ${tot}</span></div><div class="bar"><i style="width:${cur/tot*100}%"></i></div>`}
