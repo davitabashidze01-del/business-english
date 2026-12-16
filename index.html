@@ -59,7 +59,7 @@ textarea.wt{width:100%;min-height:260px;box-sizing:border-box;font:16px/1.6 Inte
 .gcols{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gcols>div{display:flex;flex-direction:column;gap:8px}.gm{min-height:56px;font-size:15px;padding:8px}
 .today{background:linear-gradient(135deg,var(--soft),transparent);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px}
 .teach{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:4px 0 12px}
-.units .uc{display:block;font-weight:400;font-size:12px;opacity:.8}
+.cnt{margin:-6px 0 14px;opacity:.7;font-size:15px}
 .hint{background:var(--soft);border-left:4px solid var(--acc);padding:10px 14px;border-radius:8px;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Georgian",Roboto,sans-serif;font-size:15px}
 .opt.pick{border-color:var(--acc);background:var(--soft)}
 .note{font-size:13px;opacity:.65;margin-top:24px}
@@ -2579,7 +2579,7 @@ const gk=(t,q)=>t.t+"|"+q[0];
 const gl=(t,q)=>S.gq[gk(t,q)]?.l||0;
 function gHome(){if(S.unit===0)S.unit=5;const u=UNITS.find(x=>x.n===S.unit),T=GRAM.filter(t=>t.u===S.unit);
  const all=T.flatMap(t=>t.q.map(q=>[t,q])),done=all.filter(([t,q])=>gl(t,q)>=2).length;
- app.innerHTML=`<h2>${esc(u.t)}</h2>
+ app.innerHTML=`<h2>${esc(u.t)}</h2><p class="cnt">${T.length} თემა · ${all.length} სავარჯიშო</p>
  
  ${T.map((t,i)=>{const d=t.q.filter(q=>gl(t,q)>=2).length;return`<div class="gt"><h3>${esc(t.t)}</h3><p class="f">${esc(t.f)}</p><p class="ka">${esc(t.ka)}</p>${t.ex.map(e=>`<p class="ex2"><button class="say" data-say="${esc(e)}" aria-label="მოსმენა">🔊</button> ${esc(e)}</p>`).join("")}<div class="row" style="margin-top:10px"><button class="btn" data-t="${i}">ვარჯიში</button></div></div>`}).join("")}
  <button class="btn alt" id="gtest" style="width:100%;margin-top:18px">📝 თავის ტესტი (12 კითხვა, შედეგი ბოლოს)</button>`;
@@ -2608,7 +2608,7 @@ function gEnd(){const pc=Math.round(G.score/G.n*100);
 
 // ===== წერა (ოფლაინ) =====
 function wrHome(){const T=WR.filter(t=>t.u===S.unit),u=UNITS.find(x=>x.n===S.unit);
- app.innerHTML=``+
+ app.innerHTML=`<h2>${esc(u.t)}</h2><p class="cnt">${T.length} დავალება</p>`+
  (T.length?T.map((t,i)=>{const d=S.wr[t.t]||"",n=wc(d);return`<div class="gt"><h3>${esc(t.t)}</h3><p class="ka">${esc(t.ka)}</p><div class="row"><button class="btn" data-w="${i}">${n?"გაგრძელება":"დაწყება"}</button>${n?`<span class="muted">${n} სიტყვა დაწერილი</span>`:""}</div></div>`}).join(""):`<p>ამ თავისთვის დავალება ჯერ არ არის.</p>`)+
  `<details class="gt"><summary><b>სხვა თავების დავალებები</b></summary>${WR.filter(t=>t.u!==S.unit).map(t=>`<p><button class="chip" data-o="${WR.indexOf(t)}">თავი ${t.u}: ${esc(t.t)}</button></p>`).join("")}</details>`;
  app.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>wrTask(T[+b.dataset.w]));
@@ -2697,13 +2697,13 @@ const tapText=x=>x.split(/(\s+)/).map(t=>/\s/.test(t)?t:`<span class="tw">${esc(
 function bindTap(root){root.onclick=e=>{const s=e.target.closest(".tw");if(!s)return;const k=kaOf(s.textContent);const tip=$("tip");tip.textContent=k||s.textContent.replace(/[^A-Za-z'-]/g,"")+" — ლექსიკონში არ არის";tip.hidden=false;speak(s.textContent.replace(/[^A-Za-z'-]/g,""));clearTimeout(tip._t);tip._t=setTimeout(()=>tip.hidden=true,3500)}}
 function exHome(){const u=UNITS.find(x=>x.n===S.unit),R=RD.find(r=>r.u===S.unit),T=TR.filter(t=>t.u===S.unit);S.ex=S.ex||{};
  app.innerHTML=`${planHTML()}
- <div class="gt"><h3>📝 გამოცდის სიმულაცია</h3>
+ <div class="gt"><h3>📝 გამოცდის სიმულაცია</h3><p class="cnt">2 ტესტი · შუალედური 32 კითხვა, ფინალური 31 კითხვა</p>
  <button class="btn" id="mid" style="width:100%;margin:6px 0">შუალედური · თავები 1–4</button>
  <button class="btn" id="fin" style="width:100%;margin:6px 0">ფინალური · თავები 5–8</button>
  <button class="btn alt" id="fin2" style="width:100%;margin:6px 0">ფინალური · თავები 5–6</button>
  </div>
 
- ${T.length?`<div class="gt"><h3>🔁 თარგმანი (ქართულიდან ინგლისურად)</h3><button class="btn" id="tr">ვარჯიში (${T.length} წინადადება)</button></div>`:""}`;
+ ${T.length?`<div class="gt"><h3>🔁 თარგმანი (ქართულიდან ინგლისურად)</h3><p class="cnt">${T.length} სავარჯიშო</p><button class="btn" id="tr">დაწყება</button></div>`:""}`;
  $("edate").onchange=e=>{S.examDate=e.target.value;store();exHome()};
  $("mid").onclick=()=>simStart("mid",[1,2,3,4]);$("fin").onclick=()=>simStart("fin",[5,6,7,8]);$("fin2").onclick=()=>simStart("fin",[5,6]);
 T.length&&($("tr").onclick=()=>trRun(shuf(T)))}
@@ -2765,7 +2765,7 @@ function simEnd(){clearInterval(X.tick);const parts={};const tr=X.res.filter(r=>
   $("h").onclick=()=>{S.ex=S.ex||{};S.ex.last=S.ex.last||{};S.ex.last[X.kind==="mid"?"შუალედური":"ფინალური"]=tot+"/"+max;store();home()}};draw()}
 
 // ===== თავები =====
-function units(){$("units").innerHTML=UNITS.map(u=>`<button aria-pressed="${u.n===S.unit}" data-u="${u.n}" class="${u.later?"later":""}">${[5,6].includes(u.n)?"⭐ ":""}${u.n}. ${esc(u.t)}${u.later?" · ჯერ არა":""}<small class="uc">${u.w.length} სიტყვა · ${GRAM.filter(t=>t.u===u.n).reduce((s,t)=>s+t.q.length,0)} სავარჯიშო</small></button>`).join("")+(S.sec==="w"?`<button aria-pressed="${S.unit===0}" data-u="0">ყველა სიტყვა</button>`:"");
+function units(){$("units").innerHTML=UNITS.map(u=>`<button aria-pressed="${u.n===S.unit}" data-u="${u.n}" class="${u.later?"later":""}">${[5,6].includes(u.n)?"⭐ ":""}${u.n}. ${esc(u.t)}${u.later?" · ჯერ არა":""}</button>`).join("")+(S.sec==="w"?`<button aria-pressed="${S.unit===0}" data-u="0">ყველა სიტყვა</button>`:"");
  $("units").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.unit=+b.dataset.u;store();units();home()});
  const cur=$("units").querySelector("[aria-pressed=true]");if(cur)$("units").scrollLeft=cur.offsetLeft-16}
 
@@ -2773,7 +2773,7 @@ function units(){$("units").innerHTML=UNITS.map(u=>`<button aria-pressed="${u.n=
 function home(){document.body.classList.remove("quiz");scrollTo(0,0);POOL=null;secs();if(S.sec==="g")return gHome();if(S.sec==="wr")return wrHome();if(S.sec==="ls"){S.sec="w"}if(S.sec==="ex")return exHome();if(S.unit===0)return allView();const AU=UNITS.filter(u=>!u.later).flatMap(u=>u.w.map(([en,ka,ex])=>({en,ka,ex,def:DEF[en]||GD[en.toLowerCase()]||""}))),dueAll=AU.filter(isDue);const ws=words(),u=UNITS.find(u=>u.n===S.unit),known=ws.filter(w=>lvl(w)>=3).length,due=ws.filter(isDue).length,nw=ws.filter(isNew).length;
  const next=due?`${Math.min(due,BATCH)} გასამეორებელი`+(nw&&due<BATCH?` + ${Math.min(nw,BATCH-due)} ახალი`:""):nw?`${Math.min(nw,BATCH)} ახალი სიტყვა`:"";
  app.innerHTML=`${dueAll.length?`<button class="btn" id="rev" style="width:100%;margin-bottom:14px">🔁 გამეორება (${dueAll.length})</button>`:""}
- <h2>${esc(u.t)}</h2>
+ <h2>${esc(u.t)}</h2><p class="cnt">სულ ${ws.length} სიტყვა</p>
  
  ${next?`<button class="btn" id="go" style="width:100%;margin-top:8px">დაწყება (${next})</button>`:`<button class="btn alt" id="go" style="width:100%">ვარჯიში ✓</button>`}
  <div class="list"><button class="btn alt" id="game" style="width:100%;margin:14px 0 4px">🎮 თამაში</button>${famHTML()}<details><summary>ამ თავის ყველა სიტყვა (${ws.length})</summary>${ws.map((w,i)=>(u.cls&&i===0?`<p class="step" style="margin-top:8px">კლასის პრეზენტაციიდან</p>`:"")+(u.cls&&i===u.cls?`<p class="step" style="margin-top:14px">წიგნიდან</p>`:"")+`<div class="w"><span class="dot l${lvl(w)}"></span><b>${esc(w.en)}</b><span class="ka">${esc(w.ka)}</span></div>`).join("")}<p class="muted">🟢 ნასწავლი · 🟡 სწავლობ · ⚪ ახალი</p></details></div>`;
