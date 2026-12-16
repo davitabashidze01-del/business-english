@@ -86,7 +86,7 @@ body.quiz .nextb{position:sticky;bottom:10px;margin-top:auto;width:100%;box-shad
 <div class="units" id="units"></div>
 </div></header>
 <main class="wrap" id="app"></main>
-<p class="note wrap" style="padding:0 16px 24px">სიტყვები: შენი კლასის პრეზენტაციები (თავები 1–6), Business Partner B2 (Coursebook და Workbook: თავები 1–8, ლექსიკონი, ტექსტები). მაგალითები და თარგმანები შედგენილია სავარჯიშოდ.</p>
+
 <script>
 // Business Partner B2 — თავების მიხედვით. სიტყვა: [en, ka, მაგალითი]; გრამატიკა: [წინადადება, სწორი, [ვარიანტები], ქართ. თარგმანი, ახსნა]
 const UNITS=[
@@ -2552,8 +2552,7 @@ const ALL=(()=>{const seen=new Set(),out=[];const add=(en,ka,def,tag,ex,kind)=>{
  return out.sort((a,b)=>a.en.toLowerCase().localeCompare(b.en.toLowerCase()))})();
 let AF={q:"",k:""};
 function allView(){POOL=null;const n={u:0,g:0,b:0,p:0};ALL.forEach(w=>n[w.kind]++);
- app.innerHTML=`<p class="step">მხოლოდ Business Partner B2 (Coursebook + Workbook) და კლასის პრეზენტაციები</p><h2>ყველა სიტყვა: ${ALL.length}</h2><div class="bar" style="margin-top:10px"><i style="width:${ALL.filter(w=>lvl(w)>=3).length/ALL.length*100}%"></i></div><p class="muted">ნასწავლი: ${ALL.filter(w=>lvl(w)>=3).length} / ${ALL.length} · სწავლობ: ${ALL.filter(w=>lvl(w)>0&&lvl(w)<3).length}</p>
- <p class="muted">თავებიდან ${n.u} · წიგნის ლექსიკონიდან ${n.g} · წიგნის ტექსტებიდან ${n.b} · ფრაზები ${n.p}. ყველა სიტყვა მხოლოდ ერთხელაა. ძალიან მარტივი სიტყვები არ არის.</p>
+ app.innerHTML=`<h2>ყველა სიტყვა: ${ALL.length}</h2><div class="bar" style="margin-top:10px"><i style="width:${ALL.filter(w=>lvl(w)>=3).length/ALL.length*100}%"></i></div><p class="muted">ნასწავლი: ${ALL.filter(w=>lvl(w)>=3).length} / ${ALL.length} · სწავლობ: ${ALL.filter(w=>lvl(w)>0&&lvl(w)<3).length}</p>
  <input class="inp" id="aq" placeholder="ძებნა (ინგლისურად ან ქართულად)" style="font-size:16px;text-align:start;margin:10px 0" value="${esc(AF.q)}" aria-label="ძებნა">
  <div class="row" id="ak">${[["","ყველა"],["u","თავები 1–8"],["g","ლექსიკონი"],["b","წიგნის ტექსტები"],["p","ფრაზები"]].map(([k,l])=>`<button class="btn ${AF.k===k?"":"alt"}" data-k="${k}" style="min-height:40px;padding:6px 14px">${l}</button>`).join("")}</div>
  <div class="row" style="margin:12px 0"><button class="btn" id="apr">ივარჯიშე ამ სიიდან (8 სიტყვა)</button><span class="muted" id="an"></span></div>
@@ -2579,8 +2578,8 @@ const gk=(t,q)=>t.t+"|"+q[0];
 const gl=(t,q)=>S.gq[gk(t,q)]?.l||0;
 function gHome(){if(S.unit===0)S.unit=5;const u=UNITS.find(x=>x.n===S.unit),T=GRAM.filter(t=>t.u===S.unit);
  const all=T.flatMap(t=>t.q.map(q=>[t,q])),done=all.filter(([t,q])=>gl(t,q)>=2).length;
- app.innerHTML=`<p class="step">თავი ${u.n} · ${esc(u.ka)}${u.later?" · კლასში ჯერ არ გაგივლია":""}</p><h2>გრამატიკა: ${esc(u.t)}</h2>
- <div class="bar" style="margin-top:12px"><i style="width:${done/all.length*100}%"></i></div><p class="muted">${done} / ${all.length} კითხვა ათვისებული · სულ ${GRAM.reduce((a,t)=>a+t.q.length,0)} კითხვა 8 თავში</p>
+ app.innerHTML=`<h2>${esc(u.t)}</h2>
+ <div class="bar" style="margin-top:12px"><i style="width:${done/all.length*100}%"></i></div><p class="muted">${done} / ${all.length} </p>
  ${T.map((t,i)=>{const d=t.q.filter(q=>gl(t,q)>=2).length;return`<div class="gt"><h3>${esc(t.t)}</h3><p class="f">${esc(t.f)}</p><p class="ka">${esc(t.ka)}</p>${t.ex.map(e=>`<p class="ex2"><button class="say" data-say="${esc(e)}" aria-label="მოსმენა">🔊</button> ${esc(e)}</p>`).join("")}<div class="row" style="margin-top:10px"><button class="btn" data-t="${i}">ვარჯიში</button><span class="muted">${d} / ${t.q.length} ათვისებული</span></div></div>`}).join("")}
  <button class="btn alt" id="gtest" style="width:100%;margin-top:18px">📝 თავის ტესტი (12 კითხვა, შედეგი ბოლოს)</button>`;
  app.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say));
@@ -2608,7 +2607,7 @@ function gEnd(){const pc=Math.round(G.score/G.n*100);
 
 // ===== წერა (ოფლაინ) =====
 function wrHome(){const T=WR.filter(t=>t.u===S.unit),u=UNITS.find(x=>x.n===S.unit);
- app.innerHTML=`<p class="step">თავი ${u.n} · ${esc(u.ka)}</p><h2>წერა</h2><p class="muted">გამოცდაზე წერა 5 ქულაა: მეილი ან მოკლე ტექსტი, 100–150 სიტყვა. დაწერე, შეამოწმე და შეადარე ნიმუშს. ყველაფერი ინახება ამ მოწყობილობაზე.</p>`+
+ app.innerHTML=``+
  (T.length?T.map((t,i)=>{const d=S.wr[t.t]||"",n=wc(d);return`<div class="gt"><h3>${esc(t.t)}</h3><p class="ka">${esc(t.ka)}</p><div class="row"><button class="btn" data-w="${i}">${n?"გაგრძელება":"დაწყება"}</button>${n?`<span class="muted">${n} სიტყვა დაწერილი</span>`:""}</div></div>`}).join(""):`<p>ამ თავისთვის დავალება ჯერ არ არის.</p>`)+
  `<details class="gt"><summary><b>სხვა თავების დავალებები</b></summary>${WR.filter(t=>t.u!==S.unit).map(t=>`<p><button class="chip" data-o="${WR.indexOf(t)}">თავი ${t.u}: ${esc(t.t)}</button></p>`).join("")}</details>`;
  app.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>wrTask(T[+b.dataset.w]));
@@ -2618,12 +2617,12 @@ const usedW=(txt,w)=>{const t=txt.toLowerCase();return w.toLowerCase().replace(/
 function wrTask(t){
  app.innerHTML=`<div class="row" style="justify-content:space-between"><button class="btn alt" id="quit" style="min-height:40px;padding:6px 14px">← უკან</button><span class="muted" id="wn"></span></div>
  <h2 style="margin-top:12px">${esc(t.t)}</h2><div class="wtask"><p style="margin:0 0 6px;font-weight:600">${esc(t.task)}</p><p class="ka" style="margin:0">${esc(t.ka)}</p></div>
- <p style="margin:12px 0 0"><b>გამოიყენე ეს სიტყვები</b> <span class="muted">(გამწვანდება, როცა დაწერ)</span></p><div class="chips" id="wws">${t.words.map(w=>`<span class="chip" data-x="${esc(w)}">${esc(w)}</span>`).join("")}</div>
- <p style="margin:8px 0 0"><b>სასარგებლო ფრაზები</b> <span class="muted">(დააჭირე და ჩაჯდება)</span></p><div class="chips">${t.phr.map(p=>`<button class="chip" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>
+ <p style="margin:12px 0 0"><b>გამოიყენე ეს სიტყვები</b></p><div class="chips" id="wws">${t.words.map(w=>`<span class="chip" data-x="${esc(w)}">${esc(w)}</span>`).join("")}</div>
+ <p style="margin:8px 0 0"><b>სასარგებლო ფრაზები</b></p><div class="chips">${t.phr.map(p=>`<button class="chip" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>
  <textarea class="wt" id="wt" spellcheck="true" lang="en" placeholder="Dear …" aria-label="შენი ტექსტი">${esc(S.wr[t.t]||"")}</textarea>
  <button class="btn" id="wchk" style="width:100%;margin-top:10px">შემოწმება</button><div id="wfb" class="wfb"></div>
  <details class="gt"><summary><b>✅ თვითშემოწმება</b></summary>${WCHECK.map(c=>`<label style="display:block;margin:6px 0"><input type="checkbox"> ${esc(c)}</label>`).join("")}</details>
- <details class="gt"><summary><b>📄 ნიმუში</b> <span class="muted">(ჯერ თავად დაწერე)</span></summary><button class="say" id="msay">🔊 მოსმენა</button><div class="model">${esc(t.model)}</div></details>`;
+ <details class="gt"><summary><b>📄 ნიმუში</b></summary><button class="say" id="msay">🔊 მოსმენა</button><div class="model">${esc(t.model)}</div></details>`;
  const ta=$("wt"),upd=()=>{S.wr[t.t]=ta.value;store();const n=wc(ta.value);$("wn").textContent=n+" სიტყვა";$("wn").style.color=n>=100&&n<=150?"var(--ok)":"";app.querySelectorAll("[data-x]").forEach(c=>c.classList.toggle("on",usedW(ta.value,c.dataset.x)))};
  ta.oninput=upd;upd();$("quit").onclick=home;$("msay").onclick=()=>speak(t.model);
  app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const p=b.dataset.p.replace(/…$/,""),s=ta.selectionStart??ta.value.length;const pre=ta.value.slice(0,s),sp=pre&&!/\s$/.test(pre)?" ":"";ta.value=pre+sp+p+ta.value.slice(s);ta.focus();ta.selectionStart=ta.selectionEnd=s+sp.length+p.length;upd()});
@@ -2636,7 +2635,7 @@ function wrTask(t){
   if(/(^|[.!?]\s+)[a-z]/.test(x.trim()))bad("წინადადება პატარა ასოთი იწყება. დაიწყე დიდით.");
   if(/\bi\b/.test(x))bad("„i“ ყოველთვის დიდი ასოთია: I.");
   const rep=Object.entries((x.toLowerCase().match(/\b[a-z]{5,}\b/g)||[]).reduce((a,w)=>(a[w]=(a[w]||0)+1,a),{})).filter(([w,c])=>c>=4).map(([w])=>w);if(rep.length)bad("ზედმეტად ხშირად იმეორებ: "+rep.join(", ")+". სცადე სინონიმი.");
-  $("wfb").innerHTML=`<ul style="padding-left:18px">${fb.map(s=>`<li style="color:var(${s[0]==="✓"?"--ok":"--bad"})">${esc(s)}</li>`).join("")}</ul><p class="muted">ეს ავტომატური შემოწმებაა. შემდეგ გახსენი „თვითშემოწმება“ და შეადარე „ნიმუშს“.</p>`}}
+  $("wfb").innerHTML=`<ul style="padding-left:18px">${fb.map(s=>`<li style="color:var(${s[0]==="✓"?"--ok":"--bad"})">${esc(s)}</li>`).join("")}</ul>`}}
 
 // ===== მოსმენა და საუბარი (ოფლაინ, მოწყობილობის ხმით) =====
 let VO=[];const loadV=()=>{try{VO=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){}};try{loadV();speechSynthesis.onvoiceschanged=loadV}catch(e){}
@@ -2673,7 +2672,7 @@ function game(ws){document.body.classList.add("quiz");scrollTo(0,0);let score=0,
    if(sel.dataset.i===b.dataset.i){[sel,b].forEach(x=>{x.classList.remove("pick");x.classList.add("ok");x.disabled=true});score++;done++;if(done===5)setTimeout(round,250)}
    else{miss++;const s=sel;[s,b].forEach(x=>x.classList.add("bad"));setTimeout(()=>[s,b].forEach(x=>x.classList.remove("bad","pick")),400)}
    sel=null;$("gs").textContent=`✓ ${score}  ✗ ${miss}`})};
- app.innerHTML=`<div class="row" style="justify-content:space-between"><button class="btn alt" id="quit" style="min-height:40px;padding:6px 14px">✕ გასვლა</button><b id="gt">⏱ 60</b><span id="gs">✓ 0  ✗ 0</span></div><p class="muted">დააჭირე სიტყვას, მერე მის თარგმანს. რეკორდი: ${best}</p><div id="gb"></div>`;
+ app.innerHTML=`<div class="row" style="justify-content:space-between"><button class="btn alt" id="quit" style="min-height:40px;padding:6px 14px">✕ გასვლა</button><b id="gt">⏱ 60</b><span id="gs">✓ 0  ✗ 0</span></div><p class="muted">🏆 ${best}</p><div id="gb"></div>`;
  $("quit").onclick=()=>{clearInterval(tm);home()};round();
  tm=setInterval(()=>{left--;const e=$("gt");if(!e)return clearInterval(tm);e.textContent="⏱ "+left;if(left<=0){clearInterval(tm);S.best=S.best||{};const rec=score>best;if(rec)S.best[S.unit]=score;store();
   $("gb").innerHTML=`<div class="card"><p class="step">დრო ამოიწურა</p><p class="big">${score}</p><p>${rec?"ახალი რეკორდი! 🎉":"რეკორდი: "+best}${miss?` · შეცდომა: ${miss}`:""}</p></div><button class="btn" id="ag" style="width:100%">თავიდან</button>`;$("ag").onclick=()=>game(ws)}},1000)}
@@ -2687,7 +2686,7 @@ function planHTML(){const d=S.examDate,days=d?Math.round((new Date(d+"T00:00")-n
   <li><b>გრამატიკა:</b> ${gl2} თემა ჯერ არ არის ათვისებული → ${gl2?`ყოველ ${Math.max(1,Math.floor((days-2)/gl2))} დღეში ერთი თემა.`:"ყველაფერი ათვისებულია, გაიმეორე ტესტებით."}</li>
   <li><b>კვირაში ერთხელ:</b> 1 წერითი დავალება + 1 მოსმენა + 1 კითხვა.</li>
   <li><b>ბოლო 2 დღე:</b> ფინალური სიმულაცია და შეცდომების გამეორება.</li></ul>`}
- else if(d)body=`<p>გამოცდის თარიღი გავიდა. ჩაწერე ახალი თარიღი.</p>`;else body=`<p class="muted">ჩაწერე გამოცდის თარიღი და დაგეგმავ, დღეში რამდენი უნდა ისწავლო.</p>`;
+ else if(d)body=`<p>გამოცდის თარიღი გავიდა. ჩაწერე ახალი თარიღი.</p>`;else body="";
  return`<div class="gt"><h3>🗓 სასწავლო გეგმა</h3><label class="muted">ფინალური გამოცდის თარიღი: <input type="date" id="edate" value="${esc(d||"")}" class="inp" style="font-size:16px;max-width:200px;padding:6px"></label><div style="text-align:center">${body}</div></div>`}
 
 // ===== გამოცდა: კითხვა, თარგმანი, სიმულაცია =====
@@ -2696,15 +2695,14 @@ const kaOf=w=>{w=w.toLowerCase().replace(/[^a-z'-]/g,"");if(!w)return"";for(cons
 const tapText=x=>x.split(/(\s+)/).map(t=>/\s/.test(t)?t:`<span class="tw">${esc(t)}</span>`).join("");
 function bindTap(root){root.onclick=e=>{const s=e.target.closest(".tw");if(!s)return;const k=kaOf(s.textContent);const tip=$("tip");tip.textContent=k||s.textContent.replace(/[^A-Za-z'-]/g,"")+" — ლექსიკონში არ არის";tip.hidden=false;speak(s.textContent.replace(/[^A-Za-z'-]/g,""));clearTimeout(tip._t);tip._t=setTimeout(()=>tip.hidden=true,3500)}}
 function exHome(){const u=UNITS.find(x=>x.n===S.unit),R=RD.find(r=>r.u===S.unit),T=TR.filter(t=>t.u===S.unit);S.ex=S.ex||{};
- app.innerHTML=`<p class="step">თავი ${u.n} · ${esc(u.ka)}</p><h2>გამოცდისთვის მზადება</h2>${planHTML()}
- <div class="gt"><h3>📝 გამოცდის სიმულაცია</h3><p class="muted">ზუსტად სილაბუსის ფორმატით. შედეგს და შეცდომების ახსნას ბოლოს ნახავ.</p>
- <button class="btn" id="mid" style="width:100%;margin:6px 0">შუალედური (თავები 1–4) · 20.5 ქულა (კითხვის გარეშე)</button>
- <button class="btn" id="fin" style="width:100%;margin:6px 0">ფინალური, წერითი (თავები 5–8) · 20 ქულა (კითხვისა და მოსმენის გარეშე) · 3 სთ</button>
- <button class="btn alt" id="fin2" style="width:100%;margin:6px 0">ფინალური, მხოლოდ გავლილი თავები (5–6)</button>
+ app.innerHTML=`${planHTML()}
+ <div class="gt"><h3>📝 გამოცდის სიმულაცია</h3>
+ <button class="btn" id="mid" style="width:100%;margin:6px 0">შუალედური · თავები 1–4</button>
+ <button class="btn" id="fin" style="width:100%;margin:6px 0">ფინალური · თავები 5–8</button>
+ <button class="btn alt" id="fin2" style="width:100%;margin:6px 0">ფინალური · თავები 5–6</button>
  ${S.ex.last?`<p class="muted">ბოლო შედეგები: ${Object.entries(S.ex.last).map(([k,v])=>`${k}: ${v}`).join(" · ")}</p>`:""}</div>
 
- ${T.length?`<div class="gt"><h3>🔁 თარგმანი (ქართულიდან ინგლისურად)</h3><p class="muted">შუალედურ გამოცდაზე თარგმანი 5.5 ქულაა.</p><button class="btn" id="tr">ვარჯიში (${T.length} წინადადება)</button></div>`:""}
- <details class="gt"><summary><b>📋 გამოცდის ფორმატი (სილაბუსიდან)</b></summary><p><b>შუალედური (24 ქულა, 2 სთ):</b> გრამატიკა 10 კითხვა (5) · ლექსიკა 10 (5) · კითხვა 7 (3.5) · თარგმანი 11 (5.5) · წერა (5)</p><p><b>ფინალური (40 ქულა):</b> წერითი 30 (3 სთ): გრამატიკა 14 (7) · ლექსიკა 16 (8) · კითხვა 5 (5) · მოსმენა 5 (5) · წერა (5). ზეპირი 10 ქულა.</p><p class="muted">ზღვრები: შუალედურში მინიმუმ 11 ქულა სჭირდება დასკვნითზე დაშვებას. ფინალის წერითში მინიმუმ 9, ზეპირში მინიმუმ 3.</p></details>`;
+ ${T.length?`<div class="gt"><h3>🔁 თარგმანი (ქართულიდან ინგლისურად)</h3><button class="btn" id="tr">ვარჯიში (${T.length} წინადადება)</button></div>`:""}`;
  $("edate").onchange=e=>{S.examDate=e.target.value;store();exHome()};
  $("mid").onclick=()=>simStart("mid",[1,2,3,4]);$("fin").onclick=()=>simStart("fin",[5,6,7,8]);$("fin2").onclick=()=>simStart("fin",[5,6]);
 T.length&&($("tr").onclick=()=>trRun(shuf(T)))}
@@ -2773,13 +2771,11 @@ function units(){$("units").innerHTML=UNITS.map(u=>`<button aria-pressed="${u.n=
 // ===== მთავარი გვერდი =====
 function home(){document.body.classList.remove("quiz");scrollTo(0,0);POOL=null;secs();if(S.sec==="g")return gHome();if(S.sec==="wr")return wrHome();if(S.sec==="ls"){S.sec="w"}if(S.sec==="ex")return exHome();if(S.unit===0)return allView();const AU=UNITS.filter(u=>!u.later).flatMap(u=>u.w.map(([en,ka,ex])=>({en,ka,ex,def:DEF[en]||GD[en.toLowerCase()]||""}))),dueAll=AU.filter(isDue);const ws=words(),u=UNITS.find(u=>u.n===S.unit),known=ws.filter(w=>lvl(w)>=3).length,due=ws.filter(isDue).length,nw=ws.filter(isNew).length;
  const next=due?`${Math.min(due,BATCH)} გასამეორებელი`+(nw&&due<BATCH?` + ${Math.min(nw,BATCH-due)} ახალი`:""):nw?`${Math.min(nw,BATCH)} ახალი სიტყვა`:"";
- app.innerHTML=`<div class="today"><b>დღეს:</b> ${dueAll.length?`${dueAll.length} სიტყვა გასამეორებელი (ყველა გავლილი თავიდან) <button class="btn" id="rev" style="margin-top:8px;width:100%">🔁 გაიმეორე ახლა (${Math.min(BATCH,dueAll.length)})</button>`:"გასამეორებელი არაფერია ✓ ისწავლე ახალი სიტყვები ქვემოთ."}</div>
- <p class="step">თავი ${u.n} · ${esc(u.ka)}${u.later?" · კლასში ჯერ არ გაგივლია":""}</p><h2>${esc(u.t)}</h2>
- <div class="stats"><div class="stat"><b>${known}</b>ნასწავლი</div><div class="stat"><b>${ws.length-known-nw}</b>სწავლობ</div><div class="stat"><b>${nw}</b>ახალი</div></div>
- <div class="bar"><i style="width:${known/ws.length*100}%"></i></div><p class="muted">${u.cls?`${u.cls} სიტყვა შენი კლასის პრეზენტაციიდან (ჯერ ესენი ისწავლება), დანარჩენი წიგნიდან · `:"სიტყვები წიგნიდან · "}${known} / ${ws.length} ნასწავლია</p><p class="muted" style="margin-top:-6px">სულ: ${ALL.filter(w=>lvl(w)>=3).length} / ${ALL.length} სიტყვა ნასწავლი</p>
- ${next?`<button class="btn" id="go" style="width:100%;margin-top:8px">დაწყება: ${next}</button>`:`<p class="fb" style="color:var(--ok)">ამ თავში დღეისთვის ყველაფერი გამეორებულია! 🎉</p><button class="btn alt" id="go" style="width:100%">მაინც ვივარჯიშო</button>`}
- <p class="muted" style="margin-top:12px">როგორ მუშაობს: ერთ ჯერზე 8 სიტყვა (ახალი + ძველების გამეორება). ბარათები არ არის: პირდაპირ ტესტით სწავლობ. ახალ სიტყვაზეც ჯერ გამოიცნობ მნიშვნელობას, პასუხის შემდეგ კი ნახავ თარგმანს, განმარტებას, მაგალითს და მოისმენ გამოთქმას. მერე ჩასვამ წინადადებაში, იცნობ განმარტებიდან და ქართულიდან აირჩევ ინგლისურ სიტყვას. ყველაფერი ტესტია, წერა არ გჭირდება. რომელსაც შეცდები, უფრო ხშირად დაგიბრუნდება.</p>
- <div class="list"><button class="btn alt" id="game" style="width:100%;margin:14px 0 4px">🎮 დაწყვილების თამაში (60 წამი)</button>${famHTML()}<details><summary>📝 დასკვნითი გამოცდა (სილაბუსიდან)</summary><p class="ka" style="font-size:15px">40 ქულა: წერითი ნაწილი 30 ქულა + ზეპირი 10 ქულა (წყვილებში, მე-15 კვირა).<br>წერით ნაწილში: <b>ლექსიკა</b> 16 კითხვა (8 ქულა), <b>გრამატიკა</b> 14 კითხვა (7 ქულა), კითხვა 5 (5 ქულა), მოსმენა 5 (5 ქულა), წერითი დავალება (5 ქულა).<br>აქ სიტყვებს ვსწავლობთ, ანუ ვემზადებით ლექსიკის 16 კითხვისთვის. „📘“ განმარტებები სლაიდებიდანაა, გამოცდაზე ხშირად სწორედ ასე გეკითხებიან.</p></details><details><summary>💾 პროგრესის შენახვა / აღდგენა</summary><p class="muted">პროგრესი ინახება ამ ბრაუზერში. სხვა ტელეფონზე ან კომპიუტერზე გადასატანად შეინახე ფაილად და იქ აღადგინე.</p><div class="row"><button class="btn alt" id="bk">⬇ შენახვა ფაილად</button><label class="btn alt" style="cursor:pointer">⬆ აღდგენა<input type="file" id="rs" accept=".json,application/json" hidden></label></div><p class="muted" id="bkm"></p></details><details><summary>ამ თავის ყველა სიტყვა (${ws.length})</summary>${ws.map((w,i)=>(u.cls&&i===0?`<p class="step" style="margin-top:8px">კლასის პრეზენტაციიდან</p>`:"")+(u.cls&&i===u.cls?`<p class="step" style="margin-top:14px">წიგნიდან</p>`:"")+`<div class="w"><span class="dot l${lvl(w)}"></span><b>${esc(w.en)}</b><span class="ka">${esc(w.ka)}</span></div>`).join("")}<p class="muted">🟢 ნასწავლი · 🟡 სწავლობ · ⚪ ახალი</p></details></div>`;
+ app.innerHTML=`${dueAll.length?`<button class="btn" id="rev" style="width:100%;margin-bottom:14px">🔁 გამეორება (${dueAll.length})</button>`:""}
+ <h2>${esc(u.t)}</h2>
+ <div class="bar"><i style="width:${known/ws.length*100}%"></i></div><p class="muted">${known} / ${ws.length}</p>
+ ${next?`<button class="btn" id="go" style="width:100%;margin-top:8px">დაწყება (${next})</button>`:`<button class="btn alt" id="go" style="width:100%">ვარჯიში ✓</button>`}
+ <div class="list"><button class="btn alt" id="game" style="width:100%;margin:14px 0 4px">🎮 თამაში</button>${famHTML()}<details><summary>💾 პროგრესის შენახვა / აღდგენა</summary><div class="row"><button class="btn alt" id="bk">⬇ შენახვა ფაილად</button><label class="btn alt" style="cursor:pointer">⬆ აღდგენა<input type="file" id="rs" accept=".json,application/json" hidden></label></div><p class="muted" id="bkm"></p></details><details><summary>ამ თავის ყველა სიტყვა (${ws.length})</summary>${ws.map((w,i)=>(u.cls&&i===0?`<p class="step" style="margin-top:8px">კლასის პრეზენტაციიდან</p>`:"")+(u.cls&&i===u.cls?`<p class="step" style="margin-top:14px">წიგნიდან</p>`:"")+`<div class="w"><span class="dot l${lvl(w)}"></span><b>${esc(w.en)}</b><span class="ka">${esc(w.ka)}</span></div>`).join("")}<p class="muted">🟢 ნასწავლი · 🟡 სწავლობ · ⚪ ახალი</p></details></div>`;
  $("bk").onclick=async()=>{const fn="english-progress-"+dkey()+".json",data=JSON.stringify(S);
   if(window.claude&&claude.use){try{const d=await claude.use("downloads");if(d){await d.save({filename:fn,data});$("bkm").textContent="ფაილი შენახულია.";return}}catch(e){$("bkm").textContent="შენახვა გაუქმდა.";return}}
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=fn;document.body.appendChild(a);a.click();a.remove();$("bkm").textContent="ფაილი შენახულია (ჩამოტვირთვებში)."};
