@@ -2570,7 +2570,7 @@ function allView(){POOL=null;const n={u:0,g:0,b:0,p:0};ALL.forEach(w=>n[w.kind]+
 
 
 // ===== განყოფილებები =====
-const SECS=[["w","სიტყვები"],["g","გრამატიკა"],["wr","წერა"],["ls","მოსმენა"],["ex","გამოცდა"]];
+const SECS=[["w","სიტყვები"],["g","გრამატიკა"],["wr","წერა"],["ex","გამოცდა"]];
 function secs(){$("secs").innerHTML=SECS.map(([k,l])=>`<button aria-pressed="${S.sec===k}" data-s="${k}">${l}</button>`).join("");
  $("secs").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.sec=b.dataset.s;if(S.sec!=="w"&&S.unit===0)S.unit=5;store();units();home()})}
 
@@ -2699,7 +2699,7 @@ function exHome(){const u=UNITS.find(x=>x.n===S.unit),R=RD.find(r=>r.u===S.unit)
  app.innerHTML=`<p class="step">თავი ${u.n} · ${esc(u.ka)}</p><h2>გამოცდისთვის მზადება</h2>${planHTML()}
  <div class="gt"><h3>📝 გამოცდის სიმულაცია</h3><p class="muted">ზუსტად სილაბუსის ფორმატით. შედეგს და შეცდომების ახსნას ბოლოს ნახავ.</p>
  <button class="btn" id="mid" style="width:100%;margin:6px 0">შუალედური (თავები 1–4) · 24 ქულა · 2 სთ</button>
- <button class="btn" id="fin" style="width:100%;margin:6px 0">ფინალური, წერითი (თავები 5–8) · 30 ქულა · 3 სთ</button>
+ <button class="btn" id="fin" style="width:100%;margin:6px 0">ფინალური, წერითი (თავები 5–8) · 25 ქულა (მოსმენის გარეშე) · 3 სთ</button>
  <button class="btn alt" id="fin2" style="width:100%;margin:6px 0">ფინალური, მხოლოდ გავლილი თავები (5–6)</button>
  ${S.ex.last?`<p class="muted">ბოლო შედეგები: ${Object.entries(S.ex.last).map(([k,v])=>`${k}: ${v}`).join(" · ")}</p>`:""}</div>
  ${R?`<div class="gt"><h3>📖 კითხვა: ${esc(R.t)}</h3><p class="muted">უცნობ სიტყვას დააჭირე და თარგმანს ნახავ. მერე 7 კითხვას უპასუხე.</p><button class="btn" id="rd">წაკითხვა</button></div>`:""}
@@ -2734,7 +2734,7 @@ function simStart(kind,us){const R=shuf(RD.filter(r=>us.includes(r.u)))[0],items
   shuf(TR.filter(t=>us.includes(t.u))).slice(0,11).forEach(t=>items.push({part:"თარგმანი",p:"აირჩიე სწორი თარგმანი: „"+t.ka+"“",o:trOpts(t),a:t.en,pts:.5,expl:t.en}))}
  else{items.push(...gramItems(us,14).map(x=>({...x,pts:.5})),...vocabItems(us,16).map(x=>({...x,pts:.5})));
   shuf(R.q).slice(0,5).forEach(([q,o,a])=>items.push({part:"კითხვა",ctx:R,p:q,o:shuf(o),a:o[a],pts:1,expl:"იხილე ტექსტი: "+R.t}));
-  const L=shuf(LI.filter(l=>us.includes(l.u)));const lq=[...L[0].q.map(q=>[L[0],q]),...(L[1]?[[L[1],L[1].q[0]]]:[])].slice(0,5);
+  const L=[];const lq=[];
   lq.forEach(([l,[q,o,a]])=>items.push({part:"მოსმენა",dl:l,p:q,o:shuf(o),a:o[a],pts:1,expl:"დიალოგი: "+l.t}))}
  items.push({part:"წერა",wr:shuf(WR.filter(w=>us.includes(w.u)))[0],pts:5});
  X={kind,us,items,i:0,t0:Date.now(),lim:(kind==="mid"?120:180)*60e3,res:[]};simQ()}
@@ -2756,7 +2756,7 @@ function simQ(){document.body.classList.add("quiz");if(X.i>=X.items.length)retur
  else app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>next({given:b.dataset.v,ok:b.dataset.v===it.a}))}
 function simEnd(){clearInterval(X.tick);const parts={};const tr=X.res.filter(r=>r.tr),wr=X.res.find(r=>r.wr);
  X.res.filter(r=>"ok" in r).forEach(r=>{const p=parts[r.part]=parts[r.part]||{got:0,max:0};p.max+=r.pts;if(r.ok)p.got+=r.pts});
- const draw=()=>{const auto=Object.values(parts).reduce((a,p)=>a+p.got,0),trp=tr.filter(r=>r.self).length*.5,wp=wr.self||0,tot=auto+trp+wp,max=X.kind==="mid"?24:30;
+ const draw=()=>{const auto=Object.values(parts).reduce((a,p)=>a+p.got,0),trp=tr.filter(r=>r.self).length*.5,wp=wr.self||0,tot=auto+trp+wp,max=X.items.reduce((a,x)=>a+x.pts,0);
   app.innerHTML=`<div class="card"><p class="step">${X.kind==="mid"?"შუალედური":"ფინალური (წერითი)"} · შედეგი</p><p class="big">${tot} / ${max}</p><p>${tot>=(X.kind==="mid"?11:9)?"ზღვარი გადალახულია ✓":"ზღვრამდე ჯერ ცოტა აკლია"} (ზღვარი: ${X.kind==="mid"?11:9})</p></div>
   ${Object.entries(parts).map(([k,p])=>`<p><b>${k}:</b> ${p.got} / ${p.max}</p>`).join("")}
   ${tr.length?`<h3>თარგმანი: თავად შეაფასე (${trp} / ${tr.length*.5})</h3>${tr.map((r,i)=>`<div class="aw"><p class="ka" style="margin:0">${esc(r.tr.ka)}</p><p style="margin:4px 0">შენი: ${esc(r.given||"—")}</p><p class="muted" style="margin:0">ნიმუში: ${esc(r.tr.en)}</p><label><input type="checkbox" data-tr="${i}" ${r.self?"checked":""}> სწორია</label></div>`).join("")}`:""}
@@ -2773,14 +2773,14 @@ function units(){$("units").innerHTML=UNITS.map(u=>`<button aria-pressed="${u.n=
  const cur=$("units").querySelector("[aria-pressed=true]");if(cur)$("units").scrollLeft=cur.offsetLeft-16}
 
 // ===== მთავარი გვერდი =====
-function home(){document.body.classList.remove("quiz");scrollTo(0,0);POOL=null;secs();if(S.sec==="g")return gHome();if(S.sec==="wr")return wrHome();if(S.sec==="ls")return lsHome();if(S.sec==="ex")return exHome();if(S.unit===0)return allView();const AU=UNITS.filter(u=>!u.later).flatMap(u=>u.w.map(([en,ka,ex])=>({en,ka,ex,def:DEF[en]||GD[en.toLowerCase()]||""}))),dueAll=AU.filter(isDue);const ws=words(),u=UNITS.find(u=>u.n===S.unit),known=ws.filter(w=>lvl(w)>=3).length,due=ws.filter(isDue).length,nw=ws.filter(isNew).length;
+function home(){document.body.classList.remove("quiz");scrollTo(0,0);POOL=null;secs();if(S.sec==="g")return gHome();if(S.sec==="wr")return wrHome();if(S.sec==="ls"){S.sec="w"}if(S.sec==="ex")return exHome();if(S.unit===0)return allView();const AU=UNITS.filter(u=>!u.later).flatMap(u=>u.w.map(([en,ka,ex])=>({en,ka,ex,def:DEF[en]||GD[en.toLowerCase()]||""}))),dueAll=AU.filter(isDue);const ws=words(),u=UNITS.find(u=>u.n===S.unit),known=ws.filter(w=>lvl(w)>=3).length,due=ws.filter(isDue).length,nw=ws.filter(isNew).length;
  const next=due?`${Math.min(due,BATCH)} გასამეორებელი`+(nw&&due<BATCH?` + ${Math.min(nw,BATCH-due)} ახალი`:""):nw?`${Math.min(nw,BATCH)} ახალი სიტყვა`:"";
  app.innerHTML=`<div class="today"><b>დღეს:</b> ${dueAll.length?`${dueAll.length} სიტყვა გასამეორებელი (ყველა გავლილი თავიდან) <button class="btn" id="rev" style="margin-top:8px;width:100%">🔁 გაიმეორე ახლა (${Math.min(BATCH,dueAll.length)})</button>`:"გასამეორებელი არაფერია ✓ ისწავლე ახალი სიტყვები ქვემოთ."}</div>
  <p class="step">თავი ${u.n} · ${esc(u.ka)}${u.later?" · კლასში ჯერ არ გაგივლია":""}</p><h2>${esc(u.t)}</h2>
  <div class="stats"><div class="stat"><b>${known}</b>ნასწავლი</div><div class="stat"><b>${ws.length-known-nw}</b>სწავლობ</div><div class="stat"><b>${nw}</b>ახალი</div></div>
  <div class="bar"><i style="width:${known/ws.length*100}%"></i></div><p class="muted">${u.cls?`${u.cls} სიტყვა შენი კლასის პრეზენტაციიდან (ჯერ ესენი ისწავლება), დანარჩენი წიგნიდან · `:"სიტყვები წიგნიდან · "}${known} / ${ws.length} ნასწავლია</p><p class="muted" style="margin-top:-6px">სულ: ${ALL.filter(w=>lvl(w)>=3).length} / ${ALL.length} სიტყვა ნასწავლი</p>
  ${next?`<button class="btn" id="go" style="width:100%;margin-top:8px">დაწყება: ${next}</button>`:`<p class="fb" style="color:var(--ok)">ამ თავში დღეისთვის ყველაფერი გამეორებულია! 🎉</p><button class="btn alt" id="go" style="width:100%">მაინც ვივარჯიშო</button>`}
- <p class="muted" style="margin-top:12px">როგორ მუშაობს: ერთ ჯერზე 8 სიტყვა (ახალი + ძველების გამეორება). ბარათები არ არის: პირდაპირ ტესტით სწავლობ. ახალ სიტყვაზეც ჯერ გამოიცნობ მნიშვნელობას, პასუხის შემდეგ კი ნახავ თარგმანს, განმარტებას, მაგალითს და მოისმენ გამოთქმას. მერე ჩასვამ წინადადებაში, იცნობ განმარტებიდან, მოისმენ და ქართულიდან აირჩევ ინგლისურ სიტყვას. ყველაფერი ტესტია, წერა არ გჭირდება. რომელსაც შეცდები, უფრო ხშირად დაგიბრუნდება.</p>
+ <p class="muted" style="margin-top:12px">როგორ მუშაობს: ერთ ჯერზე 8 სიტყვა (ახალი + ძველების გამეორება). ბარათები არ არის: პირდაპირ ტესტით სწავლობ. ახალ სიტყვაზეც ჯერ გამოიცნობ მნიშვნელობას, პასუხის შემდეგ კი ნახავ თარგმანს, განმარტებას, მაგალითს და მოისმენ გამოთქმას. მერე ჩასვამ წინადადებაში, იცნობ განმარტებიდან და ქართულიდან აირჩევ ინგლისურ სიტყვას. ყველაფერი ტესტია, წერა არ გჭირდება. რომელსაც შეცდები, უფრო ხშირად დაგიბრუნდება.</p>
  <div class="list"><button class="btn alt" id="game" style="width:100%;margin:14px 0 4px">🎮 დაწყვილების თამაში (60 წამი)</button>${famHTML()}<details><summary>📝 დასკვნითი გამოცდა (სილაბუსიდან)</summary><p class="ka" style="font-size:15px">40 ქულა: წერითი ნაწილი 30 ქულა + ზეპირი 10 ქულა (წყვილებში, მე-15 კვირა).<br>წერით ნაწილში: <b>ლექსიკა</b> 16 კითხვა (8 ქულა), <b>გრამატიკა</b> 14 კითხვა (7 ქულა), კითხვა 5 (5 ქულა), მოსმენა 5 (5 ქულა), წერითი დავალება (5 ქულა).<br>აქ სიტყვებს ვსწავლობთ, ანუ ვემზადებით ლექსიკის 16 კითხვისთვის. „📘“ განმარტებები სლაიდებიდანაა, გამოცდაზე ხშირად სწორედ ასე გეკითხებიან.</p></details><details><summary>💾 პროგრესის შენახვა / აღდგენა</summary><p class="muted">პროგრესი ინახება ამ ბრაუზერში. სხვა ტელეფონზე ან კომპიუტერზე გადასატანად შეინახე ფაილად და იქ აღადგინე.</p><div class="row"><button class="btn alt" id="bk">⬇ შენახვა ფაილად</button><label class="btn alt" style="cursor:pointer">⬆ აღდგენა<input type="file" id="rs" accept=".json,application/json" hidden></label></div><p class="muted" id="bkm"></p></details><details><summary>ამ თავის ყველა სიტყვა (${ws.length})</summary>${ws.map((w,i)=>(u.cls&&i===0?`<p class="step" style="margin-top:8px">კლასის პრეზენტაციიდან</p>`:"")+(u.cls&&i===u.cls?`<p class="step" style="margin-top:14px">წიგნიდან</p>`:"")+`<div class="w"><span class="dot l${lvl(w)}"></span><b>${esc(w.en)}</b><span class="ka">${esc(w.ka)}</span></div>`).join("")}<p class="muted">🟢 ნასწავლი · 🟡 სწავლობ · ⚪ ახალი</p></details></div>`;
  $("bk").onclick=async()=>{const fn="english-progress-"+dkey()+".json",data=JSON.stringify(S);
   if(window.claude&&claude.use){try{const d=await claude.use("downloads");if(d){await d.save({filename:fn,data});$("bkm").textContent="ფაილი შენახულია.";return}}catch(e){$("bkm").textContent="შენახვა გაუქმდა.";return}}
@@ -2800,7 +2800,6 @@ function start(batch){const learn=[];Sx={batch,learn,li:0,fresh:new Set(batch.fi
  Sx.q=[...shuf(batch).map(w=>({w,t:"pick"})),
  ...shuf(batch.filter(w=>exs(w).length>1)).map(w=>({w,t:"gap",e:shuf(exs(w).slice(1))[0]})),
  ...shuf(batch.filter(w=>w.def)).slice(0,5).map(w=>({w,t:"def"})),
- ...shuf(batch).slice(0,4).map(w=>({w,t:"ear"})),
  ...shuf(batch).map(w=>({w,t:"type",e:exs(w).length?exs(w)[exs(w).length-1]:""}))];
  learn.length?showLearn():showQ()}
 function prog(){document.body.classList.add("quiz");scrollTo(0,0);const tot=Sx.learn.length+Sx.q.length,cur=Sx.li+Sx.qi;return`<div class="row" style="justify-content:space-between;margin-bottom:6px"><button class="btn alt" id="quit" style="min-height:40px;padding:6px 14px">✕ გასვლა</button><span class="muted">${cur} / ${tot}</span></div><div class="bar"><i style="width:${cur/tot*100}%"></i></div>`}
