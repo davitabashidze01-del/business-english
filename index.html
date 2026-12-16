@@ -64,6 +64,21 @@ textarea.wt{width:100%;min-height:260px;box-sizing:border-box;font:16px/1.6 Inte
 .note{font-size:13px;opacity:.65;margin-top:24px}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 @media(min-width:1000px){body{padding-left:300px}header{position:fixed;left:0;top:0;bottom:0;width:300px;overflow-y:auto;padding:32px 18px;box-shadow:2px 0 18px rgba(0,0,0,.18);z-index:5}header .wrap{max-width:none}header h1{font-size:28px;margin-bottom:24px}.secs{flex-direction:column;overflow:visible;gap:6px;margin:0 0 24px}.secs button{flex:none;text-align:start;padding:12px 16px!important;font-size:17px!important}.units{flex-direction:column;overflow:visible;gap:4px}.units::before{content:"თავები";font:700 12px system-ui,"Noto Sans Georgian",sans-serif;letter-spacing:.06em;opacity:.7;margin:0 0 6px 4px}.units button{white-space:normal;text-align:start;border:0;border-radius:10px;padding:9px 14px}.units button:not([aria-pressed=true]):hover,.secs button:not([aria-pressed=true]):hover{background:rgba(255,255,255,.22)}main.wrap,.note.wrap{max-width:920px}main{padding:44px 40px 60px}.note{padding:0 40px 32px!important}.card{padding:44px 32px}.tip{left:calc(50% + 150px)}}
+/* ვარჯიშის რეჟიმი: ერთ ეკრანზე, სქროლის გარეშე */
+body.quiz header,body.quiz .note{display:none}
+body.quiz{padding-left:0!important}
+body.quiz #app{max-width:640px;margin:0 auto;padding-top:12px;padding-bottom:12px;min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column}
+body.quiz .card{padding:14px 14px;margin:10px 0;border-radius:16px}
+body.quiz .big{font-size:clamp(28px,8vw,40px)}
+body.quiz .mean{margin-top:6px}
+body.quiz .ex{margin:6px 0 0}
+body.quiz .opts{gap:8px;margin:8px 0}
+body.quiz .opt{min-height:48px;padding:10px 12px}
+body.quiz .opt[hidden]{display:none}
+body.quiz .fb{margin:4px 0;min-height:0}
+body.quiz .teach{padding:10px 12px;margin:4px 0 8px}
+body.quiz .say{margin-top:6px}
+body.quiz .nextb{position:sticky;bottom:10px;margin-top:auto;width:100%;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 </style></head><body>
 <header><div class="wrap">
 <h1>ბიზნეს ინგლისური</h1>
@@ -2574,7 +2589,7 @@ function gHome(){if(S.unit===0)S.unit=5;const u=UNITS.find(x=>x.n===S.unit),T=GR
 let G;
 function gRun(items,test){G={items,i:0,test,score:0,wrong:[],n:items.length};gQ()}
 function gProg(){return`<div class="row" style="justify-content:space-between;margin-bottom:6px"><button class="btn alt" id="quit" style="min-height:40px;padding:6px 14px">✕ გასვლა</button><span class="muted">${G.i+1} / ${G.items.length}</span></div><div class="bar"><i style="width:${G.i/G.items.length*100}%"></i></div>`}
-function gQ(){if(G.i>=G.items.length)return gEnd();const {t,q}=G.items[G.i],[s,a,o,tr,hint]=q;
+function gQ(){document.body.classList.add("quiz");scrollTo(0,0);if(G.i>=G.items.length)return gEnd();const {t,q}=G.items[G.i],[s,a,o,tr,hint]=q;
  const typed=false;
  app.innerHTML=gProg()+`<div class="card" style="text-align:start"><p class="step">${esc(t.t)}${typed?" · ჩაწერე":""}</p><p style="font:600 20px/1.45 Inter,sans-serif;margin:0">${esc(s)}</p></div>`+
   (typed?`<form id="f"><input class="inp" id="in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="პასუხი"><button class="btn" style="width:100%;margin-top:10px">შემოწმება</button></form>`:`<div class="opts">${shuf(o).map(x=>`<button class="opt" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>`)+`<div id="gfb"></div>`;
@@ -2582,8 +2597,8 @@ function gQ(){if(G.i>=G.items.length)return gEnd();const {t,q}=G.items[G.i],[s,a
  const done=(ok,given)=>{const k=gk(t,q),r=S.gq[k]||{l:0};r.l=ok?Math.min(5,r.l+1):0;r.due=Date.now()+[0,1,2,4,8,16][r.l]*864e5;S.gq[k]=r;store();
   if(ok)G.score++;else{G.wrong.push({t,q,given});G.rq=G.rq||new Map();G.rq.set(q,(G.rq.get(q)||0)+1);if(!G.test&&G.rq.get(q)<=2&&!G.items.slice(G.i+1).some(x=>x.q===q))G.items.push({t,q})}
   if(G.test){G.i++;return gQ()}
-  $("gfb").innerHTML=`<p class="fb" style="color:var(${ok?"--ok":"--bad"})">${ok?"სწორია! 👏":"სწორი პასუხი: "+esc(a)}</p><p class="ka">${esc(tr)}</p><p class="hint">💡 ${esc(hint)}</p><button class="btn" id="gn" style="width:100%">შემდეგი →</button>`;
-  $("gn").onclick=()=>{G.i++;gQ()};$("gn").focus()};
+  $("gfb").innerHTML=`<p class="fb" style="color:var(${ok?"--ok":"--bad"})">${ok?"სწორია! 👏":"სწორი პასუხი: "+esc(a)}</p><p class="ka">${esc(tr)}</p><p class="hint">💡 ${esc(hint)}</p><button class="btn nextb" id="gn">შემდეგი →</button>`;
+  $("gn").onclick=()=>{G.i++;gQ()};$("gn").focus({preventScroll:true});app.querySelectorAll(".opt:not(.ok):not(.bad)").forEach(x=>x.hidden=true)};
  if(typed){$("in").focus();$("f").onsubmit=e=>{e.preventDefault();const v=$("in").value;if(!v.trim()||$("in").disabled)return;const ok=norm(v)===norm(a);$("in").disabled=true;$("in").classList.add(ok?"ok":"bad");done(ok,v)}}
  else app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(b.disabled)return;const ok=b.dataset.v===a;app.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(!G.test&&x.dataset.v===a)x.classList.add("ok")});if(!G.test&&!ok)b.classList.add("bad");if(G.test)b.classList.add("pick");done(ok,b.dataset.v)})}
 function gEnd(){const pc=Math.round(G.score/G.n*100);
@@ -2718,7 +2733,7 @@ function simStart(kind,us){const R=shuf(RD.filter(r=>us.includes(r.u)))[0],items
  items.push({part:"წერა",wr:shuf(WR.filter(w=>us.includes(w.u)))[0],pts:5});
  X={kind,us,items,i:0,t0:Date.now(),lim:(kind==="mid"?120:180)*60e3,res:[]};simQ()}
 const simTime=()=>{const l=Math.max(0,X.lim-(Date.now()-X.t0)),m=Math.floor(l/60e3);return`⏱ ${Math.floor(m/60)}:${String(m%60).padStart(2,"0")}`};
-function simQ(){if(X.i>=X.items.length)return simEnd();const it=X.items[X.i];clearInterval(X.tick);
+function simQ(){document.body.classList.add("quiz");if(X.i>=X.items.length)return simEnd();const it=X.items[X.i];clearInterval(X.tick);
  let body="";
  if(it.tr)body=`<div class="card"><p class="step">თარგმნე ინგლისურად (0.5 ქულა)</p><p class="mean">${esc(it.tr.ka)}</p></div><textarea class="wt" id="ti" style="min-height:90px" lang="en"></textarea><button class="btn" id="nx" style="width:100%;margin-top:10px">შემდეგი →</button>`;
  else if(it.wr)body=`<div class="wtask"><p style="font-weight:600;margin:0 0 6px">${esc(it.wr.task)}</p><p class="ka" style="margin:0">${esc(it.wr.ka)}</p></div><textarea class="wt" id="ti" lang="en" spellcheck="false"></textarea><p class="muted" id="wn">0 სიტყვა</p><button class="btn" id="nx" style="width:100%;margin-top:10px">დასრულება და შეფასება →</button>`;
@@ -2752,7 +2767,7 @@ function units(){$("units").innerHTML=UNITS.map(u=>`<button aria-pressed="${u.n=
  const cur=$("units").querySelector("[aria-pressed=true]");if(cur)$("units").scrollLeft=cur.offsetLeft-16}
 
 // ===== მთავარი გვერდი =====
-function home(){POOL=null;secs();if(S.sec==="g")return gHome();if(S.sec==="wr")return wrHome();if(S.sec==="ls")return lsHome();if(S.sec==="ex")return exHome();if(S.unit===0)return allView();const AU=UNITS.filter(u=>!u.later).flatMap(u=>u.w.map(([en,ka,ex])=>({en,ka,ex,def:DEF[en]||GD[en.toLowerCase()]||""}))),dueAll=AU.filter(isDue);const ws=words(),u=UNITS.find(u=>u.n===S.unit),known=ws.filter(w=>lvl(w)>=3).length,due=ws.filter(isDue).length,nw=ws.filter(isNew).length;
+function home(){document.body.classList.remove("quiz");scrollTo(0,0);POOL=null;secs();if(S.sec==="g")return gHome();if(S.sec==="wr")return wrHome();if(S.sec==="ls")return lsHome();if(S.sec==="ex")return exHome();if(S.unit===0)return allView();const AU=UNITS.filter(u=>!u.later).flatMap(u=>u.w.map(([en,ka,ex])=>({en,ka,ex,def:DEF[en]||GD[en.toLowerCase()]||""}))),dueAll=AU.filter(isDue);const ws=words(),u=UNITS.find(u=>u.n===S.unit),known=ws.filter(w=>lvl(w)>=3).length,due=ws.filter(isDue).length,nw=ws.filter(isNew).length;
  const next=due?`${Math.min(due,BATCH)} გასამეორებელი`+(nw&&due<BATCH?` + ${Math.min(nw,BATCH-due)} ახალი`:""):nw?`${Math.min(nw,BATCH)} ახალი სიტყვა`:"";
  app.innerHTML=`<div class="today"><b>დღეს:</b> ${dueAll.length?`${dueAll.length} სიტყვა გასამეორებელი (ყველა გავლილი თავიდან) <button class="btn" id="rev" style="margin-top:8px;width:100%">🔁 გაიმეორე ახლა (${Math.min(BATCH,dueAll.length)})</button>`:"გასამეორებელი არაფერია ✓ ისწავლე ახალი სიტყვები ქვემოთ."}</div>
  <p class="step">თავი ${u.n} · ${esc(u.ka)}${u.later?" · კლასში ჯერ არ გაგივლია":""}</p><h2>${esc(u.t)}</h2>
@@ -2782,7 +2797,7 @@ function start(batch){const learn=[];Sx={batch,learn,li:0,fresh:new Set(batch.fi
  ...shuf(batch).slice(0,4).map(w=>({w,t:"ear"})),
  ...shuf(batch).map(w=>({w,t:"type",e:exs(w).length?exs(w)[exs(w).length-1]:""}))];
  learn.length?showLearn():showQ()}
-function prog(){const tot=Sx.learn.length+Sx.q.length,cur=Sx.li+Sx.qi;return`<div class="row" style="justify-content:space-between;margin-bottom:6px"><button class="btn alt" id="quit" style="min-height:40px;padding:6px 14px">✕ გასვლა</button><span class="muted">${cur} / ${tot}</span></div><div class="bar"><i style="width:${cur/tot*100}%"></i></div>`}
+function prog(){document.body.classList.add("quiz");scrollTo(0,0);const tot=Sx.learn.length+Sx.q.length,cur=Sx.li+Sx.qi;return`<div class="row" style="justify-content:space-between;margin-bottom:6px"><button class="btn alt" id="quit" style="min-height:40px;padding:6px 14px">✕ გასვლა</button><span class="muted">${cur} / ${tot}</span></div><div class="bar"><i style="width:${cur/tot*100}%"></i></div>`}
 function bindQuit(){$("quit").onclick=home}
 function showLearn(){const w=Sx.learn[Sx.li];
  app.innerHTML=prog()+`<div class="card"><p class="step">ახალი სიტყვა · ${Sx.li+1} / ${Sx.learn.length}</p><p class="big">${esc(w.en)}</p><p class="mean">${esc(w.ka)}</p>${w.def?`<p class="muted" style="margin:10px auto 0;max-width:32em">📘 ${esc(w.def)}</p>`:""}${exs(w).slice(0,2).map(e=>`<p class="ex">${esc(e)}</p>`).join("")}<button class="say" id="say">🔊 მოსმენა</button></div><button class="btn" id="nx" style="width:100%">${Sx.li+1<Sx.learn.length?"შემდეგი სიტყვა →":"ვარჯიშზე გადასვლა →"}</button>`;
@@ -2811,9 +2826,9 @@ function showQ(){if(Sx.qi>=Sx.q.length)return finish();const {w,t,e}=Sx.q[Sx.qi]
 function answer(ok,w,msg){const fb=$("fb");fb.textContent=ok?"სწორია! 👏":(msg||"არასწორია");fb.style.color=ok?"var(--ok)":"var(--bad)";
  if(!ok){Sx.miss.add(w.en);const cur=Sx.q[Sx.qi];const rk=w.en+"|"+cur.t;Sx.rq=Sx.rq||{};Sx.rq[rk]=(Sx.rq[rk]||0)+1;if(Sx.rq[rk]<=2&&!Sx.q.slice(Sx.qi+1).some(q=>q.w.en===w.en&&q.t===cur.t))Sx.q.push({...cur})}
  const first=Sx.fresh.has(w.en);Sx.fresh.delete(w.en);if(first&&!ok){fb.textContent="ახალი სიტყვაა, ახლა დაიმახსოვრე 👇 (ისევ შეგხვდება)";fb.style.color="var(--acc)"}const ex=exs(w)[0]||"";
- const tc=document.createElement("div");tc.className="teach";tc.innerHTML=`<div class="row" style="gap:8px;align-items:baseline"><b style="font-size:20px">${esc(w.en)}</b>${IPA[w.en]?`<span class="muted">${esc(IPA[w.en])}</span>`:""}<button class="say" id="tsay" style="margin:0;padding:2px 10px;min-height:36px">🔊</button></div><div class="ka" style="font-weight:700">${esc(w.ka)}</div>${first&&w.def?`<div class="muted">📘 ${esc(w.def)}</div>`:""}${ex?`<div style="font-style:italic;margin-top:4px">${esc(ex)} <button class="say" id="tex" style="margin:0;padding:0 8px;min-height:30px" aria-label="მაგალითის მოსმენა">🔊</button></div>`:""}`;
+ app.querySelectorAll(".opt:not(.ok):not(.bad)").forEach(x=>x.hidden=true);const tc=document.createElement("div");tc.className="teach";tc.innerHTML=`<div class="row" style="gap:8px;align-items:baseline"><b style="font-size:20px">${esc(w.en)}</b>${IPA[w.en]?`<span class="muted">${esc(IPA[w.en])}</span>`:""}<button class="say" id="tsay" style="margin:0;padding:2px 10px;min-height:36px">🔊</button></div><div class="ka" style="font-weight:700">${esc(w.ka)}</div>${first&&w.def?`<div class="muted">📘 ${esc(w.def)}</div>`:""}${ex?`<div style="font-style:italic;margin-top:4px">${esc(ex)} <button class="say" id="tex" style="margin:0;padding:0 8px;min-height:30px" aria-label="მაგალითის მოსმენა">🔊</button></div>`:""}`;
  app.appendChild(tc);$("tsay").onclick=()=>speak(w.en);$("tex")&&($("tex").onclick=()=>speak(ex));
- const b=document.createElement("button");b.className="btn";b.style.width="100%";b.textContent="შემდეგი →";b.onclick=()=>{Sx.qi++;showQ()};app.appendChild(b);b.focus()}
+ const b=document.createElement("button");b.className="btn nextb";b.textContent="შემდეგი →";b.onclick=()=>{Sx.qi++;showQ()};app.appendChild(b);b.focus({preventScroll:true})}
 function finish(){const now=Date.now();Sx.batch.forEach(w=>{const b=S.box[w.en]||{l:0};b.l=Sx.miss.has(w.en)?1:Math.min(5,b.l+1);b.due=now+GAP[b.l]*864e5-36e5;S.box[w.en]=b});
  if(!S.days.includes(dkey()))S.days.push(dkey());store();
  const ok=Sx.batch.length-Sx.miss.size,missed=Sx.batch.filter(w=>Sx.miss.has(w.en));
