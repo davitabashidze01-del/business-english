@@ -2833,10 +2833,10 @@ function bindFam(){const T=famT();app.querySelectorAll("[data-fam]").forEach(b=>
 // ===== სესია: 1) ნახვა 2) მნიშვნელობის არჩევა 3) დაწერა =====
 let Sx;
 function start(batch){const learn=[];Sx={batch,learn,li:0,fresh:new Set(batch.filter(isNew).map(w=>w.en)),q:[],qi:0,miss:new Set(),done:0};
- const blk=ws=>{const B=shuf(ws);return[...B.filter(w=>Sx.fresh.has(w.en)).map(w=>({w,t:"intro"})),...shuf([...B.map(w=>({w,t:"pick"})),...B.filter(w=>exs(w).length>1).map(w=>({w,t:"gap",e:shuf(exs(w).slice(1))[0]})),...B.slice(0,2).map(w=>({w,t:"ear"}))])]};
+ const blk=ws=>{const B=shuf(ws);return[...B.filter(w=>Sx.fresh.has(w.en)).map(w=>({w,t:"intro"})),...B.map(w=>({w,t:"pick"})),...shuf(B.map(w=>exs(w).length>1?{w,t:"gap",e:shuf(exs(w).slice(1))[0]}:{w,t:"ear"}))]};
  const sb=shuf(batch);
  Sx.q=[...blk(sb.slice(0,4)),...blk(sb.slice(4,8)),
- ...shuf([...shuf(batch.filter(w=>w.def)).slice(0,5).map(w=>({w,t:"def"})),...batch.map(w=>({w,t:"type",e:exs(w).length?exs(w)[exs(w).length-1]:""}))])];
+ ...shuf(batch.map(w=>w.def&&Math.random()<.35?{w,t:"def"}:{w,t:"type",e:exs(w).length?exs(w)[exs(w).length-1]:""}))];
  learn.length?showLearn():showQ()}
 function prog(){document.body.classList.add("quiz");scrollTo(0,0);const tot=Sx.learn.length+Sx.q.length,cur=Sx.li+Sx.qi;return`<div class="row" style="justify-content:space-between;margin-bottom:6px"><button class="btn alt" id="quit" style="min-height:40px;padding:6px 14px">✕ გასვლა</button><span class="muted">${cur} / ${tot}</span></div><div class="bar"><i style="width:${cur/tot*100}%"></i></div>`}
 function bindQuit(){$("quit").onclick=home}
