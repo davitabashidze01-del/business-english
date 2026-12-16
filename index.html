@@ -2794,7 +2794,7 @@ function showQ(){if(Sx.qi>=Sx.q.length)return finish();const {w,t,e}=Sx.q[Sx.qi]
   app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(b.disabled)return;const ok=b.dataset.e===w.en;app.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.dataset.e===w.en)x.classList.add("ok")});if(!ok)b.classList.add("bad");answer(ok,w,ok?"":"სწორი: "+w.en+" — "+w.ka);speak(e)});return}
  if(t==="pick"){const o=shuf([w,...shuf(ws.filter(x=>x.en!==w.en)).slice(0,3)]);
   app.innerHTML=prog()+`<div class="card"><p class="step">${Sx.fresh.has(w.en)?"🆕 ახალი სიტყვა: გამოიცანი მნიშვნელობა":"აირჩიე მნიშვნელობა"}</p><p class="big">${esc(w.en)}</p><button class="say" id="say">🔊</button></div><div class="opts">${o.map(x=>`<button class="opt ka" data-e="${esc(x.en)}">${esc(x.ka)}</button>`).join("")}</div><p class="fb" id="fb"></p>`;
-  bindQuit();$("say").onclick=()=>speak(w.en);
+  bindQuit();speak(w.en);$("say").onclick=()=>speak(w.en);
   app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(b.disabled)return;const ok=b.dataset.e===w.en;app.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.dataset.e===w.en)x.classList.add("ok")});if(!ok)b.classList.add("bad");answer(ok,w)})}
  else if(t==="ear"){const o=shuf([w,...shuf(ws.filter(x=>x.en!==w.en)).slice(0,3)]);
   app.innerHTML=prog()+`<div class="card"><p class="step">მოუსმინე და აირჩიე, რომელი სიტყვაა</p><button class="say" id="say" style="font-size:22px;padding:12px 28px">🔊 მოსმენა</button></div><div class="opts">${o.map(x=>`<button class="opt" data-e="${esc(x.en)}">${esc(x.en)}</button>`).join("")}</div><p class="fb" id="fb"></p>`;
